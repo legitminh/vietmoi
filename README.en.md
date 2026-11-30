@@ -320,7 +320,7 @@ payloads. They supplement, rather than replace, host-application verification.
 
 ## Multilingual keyboards and touch input (0.15.0)
 
-The Mac and iOS keyboard settings start with **Keyboard language**. English offers QWERTY and English output; Vietnamese offers **siêu việt** or **quốc ngữ** input/output; Chinese offers Microsoft Shuangpin and Simplified Chinese. Tap Left Shift alone to cycle English → Vietnamese → Chinese. Existing keyboard settings and custom Vietnamese keymaps migrate without changing their identities.
+The Mac and iOS keyboard settings start with **Keyboard language**. English offers QWERTY and English output; Vietnamese offers **siêu việt** or **quốc ngữ** input/output; Chinese offers standard pinyin (full pinyin on the English layout, e.g. `zhongguo` → 中国) or Microsoft Shuangpin, both into Simplified Chinese. Tap Left Shift alone to cycle English → Vietnamese → Chinese. Existing keyboard settings and custom Vietnamese keymaps migrate without changing their identities.
 
 **Completion suggestions** saves independently for each language/keyboard. English uses the native offline word dictionary (Tab accepts a suggestion on Mac; Space or a candidate tap accepts it on iOS). Vietnamese retains word/phrase suffix suggestions. Chinese adds phrase completions to mandatory conversion candidates. Disabling Chinese completion keeps exact Hanzi conversion available. Example: `nihk` + Space → 你好. The Mac Chinese guide has its own **Show virtual keyboard** option.
 
