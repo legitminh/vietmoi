@@ -39,6 +39,8 @@ final class KeyboardViewController: UIInputViewController {
         settingsStore.load()
         surface?.session.reloadSettings()
         if let session = surface?.session { updatePrimaryLanguage(for: session) }
+        // Switching to this keyboard from another one (the globe key) names the keyboard in the space bar.
+        surface?.showKeyboardName()
         view.setNeedsLayout()
     }
     override func viewDidLayoutSubviews() {
