@@ -28,6 +28,15 @@ def interface_language(value):
     # Interface languages: Vietnamese (default), English and Chinese.
     return value if value in ('vi', 'en', 'zh') else 'vi'
 
+def shuffle_range(value):
+    """Keyboards a Shift tap cycles over from the selected one: a whole number 0–99, 0 is all."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return 0
+    return int(number) if number.is_integer() and 0 <= number <= 99 else 0
+
+
 def profile(identifier, name, language, input_type, output_type, input_mode='sieuviet', adaptive=True):
     language = 'en' if language == 'en' else 'vi'
     return {'id': identifier or str(uuid.uuid4()).upper(), 'name': name, 'language': language,
@@ -67,13 +76,17 @@ def load():
                             'quốc ngữ' if values.get('output') == '1' else 'sieuviet'),
                     profile(None, 'English', 'en', 'qwerty', 'literal')]
     active = values.get('active')
+    anchor = values.get('shiftAnchor')
     try:
         seconds = float(values.get('shiftTapSeconds', '0.2'))
     except ValueError:
         seconds = 0.2
+    active = active if any(item['id'] == active for item in profiles) else profiles[0]['id']
     return {'profiles': profiles,
-            'activeID': active if any(item['id'] == active for item in profiles) else profiles[0]['id'],
-            'interfaceLanguage': interface_language(values.get('language')), 'shiftTapSeconds': seconds}
+            'activeID': active,
+            'interfaceLanguage': interface_language(values.get('language')), 'shiftTapSeconds': seconds,
+            'shiftShuffleRange': shuffle_range(values.get('shiftShuffleRange')),
+            'shiftAnchorID': anchor if any(item['id'] == anchor for item in profiles) else active}
 
 
 def save(state):
@@ -85,6 +98,11 @@ def save(state):
     active = state.get('activeID') if any(item['id'] == state.get('activeID') for item in profiles) else profiles[0]['id']
     text = f"version=4\nlanguage={interface_language(state.get('interfaceLanguage'))}\nactive={active}\n"
     text += f"shiftTapSeconds={float(state.get('shiftTapSeconds', 0.2))}\n"
+    if shuffle_range(state.get('shiftShuffleRange')):
+        text += f"shiftShuffleRange={shuffle_range(state.get('shiftShuffleRange'))}\n"
+    anchor = state.get('shiftAnchorID')
+    if anchor != active and any(item['id'] == anchor for item in profiles):
+        text += f"shiftAnchor={anchor}\n"
     text += ''.join(f"keyboard={item['id']},{item['language']},{item['inputType']},{item['inputMode']},{item['outputType']},{int(item['adaptivePunctuation'])},{item['name']}\n" for item in profiles)
     temporary = None
     try:

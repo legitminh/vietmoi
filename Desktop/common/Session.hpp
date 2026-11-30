@@ -26,9 +26,34 @@ struct Settings {
     int input = 0; int output = 0; std::string language = "vi";
     std::vector<Keyboard> keyboards; std::string active;
     std::string shiftTapSeconds; // kept for the shared UI; the engines use their own default
+    int shiftShuffleRange = 0; // keyboards a Shift tap cycles over from the anchor; 0 is all (shiftWindow)
+    // The keyboard selected in settings, where the Shift window starts, once the shared
+    // UI's testing ground has moved `active` with a Shift tap; empty is `active`.
+    std::string shiftAnchor;
 };
 inline bool operator==(const Settings &a, const Settings &b) {
-    return a.input == b.input && a.output == b.output && a.language == b.language && a.keyboards == b.keyboards && a.active == b.active;
+    return a.input == b.input && a.output == b.output && a.language == b.language && a.keyboards == b.keyboards && a.active == b.active &&
+           a.shiftShuffleRange == b.shiftShuffleRange && a.shiftAnchor == b.shiftAnchor;
+}
+// Which keyboards a Shift tap cycles over: `range` of the list, starting at the one
+// selected in settings (the anchor) and wrapping past the end. 0, or a range covering
+// the whole list, is every keyboard. Mirrors ShiftShuffle in Sources/Core/KeyboardProfile.swift.
+constexpr int maximumShiftShuffleRange = 99;
+inline std::vector<size_t> shiftWindow(size_t count, size_t anchor, int range) {
+    std::vector<size_t> result;
+    if (count == 0) return result;
+    const size_t start = std::min(anchor, count - 1);
+    const size_t size = range <= 0 ? count : std::min(static_cast<size_t>(range), count);
+    for (size_t offset = 0; offset < size; ++offset) result.push_back((start + offset) % count);
+    return result;
+}
+/// The keyboard a Shift tap moves to; outside the window, the anchor.
+inline size_t shiftNext(size_t current, size_t count, size_t anchor, int range) {
+    const auto list = shiftWindow(count, anchor, range);
+    if (list.empty()) return 0;
+    const auto position = std::find(list.begin(), list.end(), current);
+    if (position == list.end()) return list.front();
+    return list[(static_cast<size_t>(position - list.begin()) + 1) % list.size()];
 }
 inline std::vector<Keyboard> keyboardList(const Settings &settings) {
     if (!settings.keyboards.empty()) return settings.keyboards;
@@ -154,7 +179,12 @@ public:
         }
         index_ = index; return true;
     }
-    bool next() { return select((index_ + 1) % keyboards_.size()); }
+    bool next() {
+        auto anchor = find(keyboards_, settings_.shiftAnchor.empty() ? settings_.active : settings_.shiftAnchor);
+        if (anchor == keyboards_.size()) anchor = find(keyboards_, settings_.active);
+        if (anchor == keyboards_.size()) anchor = index_;
+        return select(shiftNext(index_, keyboards_.size(), anchor, settings_.shiftShuffleRange));
+    }
     void invalidate() { core_.dispatch(engine_, SV_CANCEL, 0); recent_.clear(); tail_.clear(); held_.clear(); }
     void finish() { if (pending()) apply(core_.dispatch(engine_, SV_FINISH, 0)); }
     bool command(int command) { return apply(core_.dispatch(engine_, command, 0)); }

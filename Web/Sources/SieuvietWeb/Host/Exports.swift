@@ -113,7 +113,7 @@ func svOutput() -> UnsafeMutablePointer<UInt8> { outputBuffer }
 
 private let languages: [String: KeyboardLanguage] = ["vi": .vietnamese, "en": .english, "zh": .chinese]
 
-/// Lines: "activeID\tinterfaceLanguage\tshiftTapSeconds", then per keyboard
+/// Lines: "activeID\tinterfaceLanguage\tshiftTapSeconds[\tshiftShuffleRange\tshiftAnchorID]", then per keyboard
 /// "id\tlanguage\tinputType\toutputType\tinputMode\tsuggestions(1/0)\tname[\tadaptivePunctuation(1/0)]".
 @_expose(wasm, "sv_configure") @_cdecl("sv_configure")
 func svConfigure(_ length: Int32) {
@@ -136,7 +136,10 @@ func svConfigure(_ length: Int32) {
         }
         guard !profiles.isEmpty else { return }
         let active = UUID(uuidString: header[0]).flatMap { id in profiles.first { $0.id == id }?.id } ?? profiles[0].id
-        host.settings = MobileKeyboardSettings(profiles: profiles, activeID: active, language: header[1])
+        let range = header.count > 3 ? Int(header[3]).flatMap { ShiftShuffle.isValid($0) ? $0 : nil } ?? ShiftShuffle.defaultRange : ShiftShuffle.defaultRange
+        let anchor = header.count > 4 ? UUID(uuidString: header[4]).flatMap { id in profiles.first { $0.id == id }?.id } : nil
+        host.settings = MobileKeyboardSettings(profiles: profiles, activeID: active, language: header[1],
+                                               shiftShuffleRange: range, shiftAnchorID: anchor)
         if let seconds = Double(header[2]), seconds >= 0.01, seconds <= 5 { host.shiftTapSeconds = seconds }
         host.session.reloadSettings()
         host.changed = true

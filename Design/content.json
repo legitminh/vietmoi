@@ -139,6 +139,16 @@
     "en": "tap alone to switch to the next keyboard. hold or use with another key for normal shift.",
     "zh": "单独轻点切换到下一个键盘。按住或与其他键一起使用即为普通 shift。"
   },
+  "shiftShuffleRange": {
+    "vi": "số bàn phím shift chuyển qua",
+    "en": "shift shuffle range",
+    "zh": "shift 切换范围"
+  },
+  "shiftShuffleRangeHelp": {
+    "vi": "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím, bắt đầu từ bàn phím bạn chọn ở đây và quay vòng về đầu danh sách. 0 là tất cả bàn phím.",
+    "en": "a shift tap only moves among this many keyboards, starting from the one selected here and wrapping to the top of the list. 0 means every keyboard.",
+    "zh": "轻点 shift 只在这么多个键盘之间切换，从这里选中的键盘开始，到列表末尾后回到开头。0 表示所有键盘。"
+  },
   "shiftLimitError": {
     "vi": "nhập từ 0,01 đến 5 giây. giá trị cũ vẫn được giữ.",
     "en": "enter 0.01–5 seconds. your previous value was kept.",

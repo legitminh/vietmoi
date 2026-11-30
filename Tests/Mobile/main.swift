@@ -415,6 +415,40 @@ import Foundation
         expect(chineseDoc.selection.location == 9 && chineseDoc.text == "abcdef\nxy\n12345", "Dragging space down moves to the next line without changing text")
         multilingual.moveCursorVertically(by: -1); multilingual.endCursorMovement()
         expect(chineseDoc.selection.location == 2, "Dragging space up moves to the previous line")
+        // Shift shuffle range: 2 keyboards from the selected one, never touching the others.
+        let windowSuite = "com.minh.viet.mobile.window.\(UUID().uuidString)"
+        let windowDefaults = UserDefaults(suiteName: windowSuite)!
+        defer { windowDefaults.removePersistentDomain(forName: windowSuite) }
+        let three = MobileKeyboardSettings.standard.profiles + [KeyboardProfile.makeChinese()]
+        var windowSettings = MobileKeyboardSettings(profiles: three, activeID: three[1].id, language: "vi", shiftShuffleRange: 2)
+        let windowed = MobileInputSession(document: TestMobileDocument(), defaults: windowDefaults, settingsProvider: { windowSettings },
+                                          chineseDictionary: dictionary)
+        var visited: [UUID] = []
+        for _ in 0..<4 { windowed.press(key("Shift")); visited.append(windowed.profile.id) }
+        expect(visited == [three[2].id, three[1].id, three[2].id, three[1].id], "Range 2 from index 1 cycles 1 and 2 only")
+        windowed.press(key("Shift")); windowed.selectPreviousKeyboard()
+        expect(windowed.profile.id == three[1].id, "Caps Lock's step back stays in the window")
+        windowSettings.activeID = three[2].id; windowed.reloadSettings()
+        windowed.press(key("Shift"))
+        expect(windowed.profile.id == three[0].id, "A window running past the end wraps to the top of the list")
+        windowed.press(key("Shift"))
+        expect(windowed.profile.id == three[2].id, "The wrapped window still holds two keyboards")
+        windowSettings.shiftShuffleRange = 1; windowed.reloadSettings()
+        windowed.press(key("Shift"))
+        expect(windowed.profile.id == three[2].id, "Range 1 keeps the selected keyboard")
+        windowSettings.shiftShuffleRange = 0; windowed.reloadSettings()
+        windowed.press(key("Shift")); windowed.press(key("Shift"))
+        expect(windowed.profile.id == three[1].id, "Range 0 cycles every keyboard as before")
+        windowSettings.shiftAnchorID = three[0].id; windowSettings.shiftShuffleRange = 2; windowed.reloadSettings()
+        windowed.press(key("Shift"))
+        expect(windowed.profile.id == three[0].id, "The web demo names where the window starts")
+        windowSettings.shiftShuffleRange = 3
+        let saved = try! JSONDecoder().decode(MobileKeyboardSettings.self, from: JSONEncoder().encode(windowSettings))
+        expect(saved.shiftShuffleRange == 3 && saved.shiftAnchorID == three[0].id, "The range and anchor persist in the snapshot")
+        expect(try! JSONDecoder().decode(MobileKeyboardSettings.self, from: Data(#"{"profiles":[],"output":"sieuviet"}"#.utf8)).shiftShuffleRange == 0,
+               "Older snapshots cycle every keyboard")
+        windowSettings.shiftShuffleRange = 500
+        expect(windowSettings.supported.shiftShuffleRange == 0, "An out-of-range snapshot falls back to every keyboard")
         print("Passed \(checks) mobile composition and document lifecycle checks.")
     }
 }

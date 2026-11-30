@@ -145,6 +145,35 @@ struct KeyboardProfile: Equatable, Identifiable {
     /// A new list types Vietnamese, and a Shift tap reaches English, as before keyboards were listed.
     static func makeDefaultList() -> [KeyboardProfile] { [makeDefault(), makeEnglish()] }
 }
+/// Which keyboards a Shift tap cycles over. The window holds `range` keyboards of the
+/// list, starting at the one selected in settings (the anchor) and wrapping past the
+/// end; Shift taps move within it without moving the anchor. A range of 0, or one
+/// covering the whole list, cycles over every keyboard as before.
+enum ShiftShuffle {
+    static let defaultRange = 0
+    static let maximumRange = 99
+    static func isValid(_ range: Int) -> Bool { range >= 0 && range <= maximumRange }
+    /// List indices in Shift order, beginning with the anchor.
+    static func window(count: Int, anchor: Int, range: Int) -> [Int] {
+        guard count > 0 else { return [] }
+        let start = min(max(anchor, 0), count - 1)
+        let size = range <= 0 ? count : min(range, count)
+        return (0..<size).map { (start + $0) % count }
+    }
+    /// The keyboard a Shift tap moves to; outside the window, the anchor.
+    static func next(after current: Int, count: Int, anchor: Int, range: Int) -> Int {
+        step(current, count: count, anchor: anchor, range: range, by: 1)
+    }
+    /// Undoes `next` (the iOS and web Caps Lock double tap moves back one).
+    static func previous(before current: Int, count: Int, anchor: Int, range: Int) -> Int {
+        step(current, count: count, anchor: anchor, range: range, by: -1)
+    }
+    private static func step(_ current: Int, count: Int, anchor: Int, range: Int, by offset: Int) -> Int {
+        let list = window(count: count, anchor: anchor, range: range)
+        guard let position = list.firstIndex(of: current) else { return list.first ?? 0 }
+        return list[(position + offset + list.count) % list.count]
+    }
+}
 #if !hasFeature(Embedded)
 extension KeyboardProfile: Codable {
     private enum CodingKeys: String, CodingKey {

@@ -65,7 +65,7 @@ final class InputSession {
          // The combined table includes synthetic/TSM events: selection deletion can
          // leave Delete logically down there long after the hardware released it.
          keyIsDown: @escaping (UInt16) -> Bool = { CGEventSource.keyState(.hidSystemState, key: $0) },
-         switchKeyboard: @escaping () -> Void = { KeyboardProfiles.shared.selectNext() },
+         switchKeyboard: @escaping () -> Void = { KeyboardProfiles.shared.selectNext(range: KeyboardPreferences.shared.shiftShuffleRange) },
          chineseDictionary: ShuangpinDictionary = .shared,
          submitCompletion: @escaping CompletionSubmit = CompletionScheduler.submit,
          englishWords: @escaping (String) -> [String] = { prefix in

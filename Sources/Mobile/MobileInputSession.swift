@@ -150,15 +150,17 @@ extension MobileTextDocument {
         scheduleSuggestions()
         onChange?()
     }
-    /// The keyboard a Shift tap moves to.
+    /// The keyboard a Shift tap moves to: the next one of the Shift window (see ShiftShuffle).
     var nextProfile: KeyboardProfile {
         let index = settings.profiles.firstIndex { $0.id == profile.id } ?? -1
-        return settings.profiles[(index + 1) % settings.profiles.count]
+        return settings.profiles[ShiftShuffle.next(after: index, count: settings.profiles.count,
+                                                   anchor: settings.shiftAnchorIndex, range: settings.shiftShuffleRange)]
     }
     func selectPreviousKeyboard() {
         edit {
             let index = settings.profiles.firstIndex { $0.id == profile.id } ?? 0
-            select(settings.profiles[(index - 1 + settings.profiles.count) % settings.profiles.count])
+            select(settings.profiles[ShiftShuffle.previous(before: index, count: settings.profiles.count,
+                                                           anchor: settings.shiftAnchorIndex, range: settings.shiftShuffleRange)])
         }
     }
     private func selectNextKeyboard() { select(nextProfile) }

@@ -9,6 +9,8 @@ namespace sv {
 // order, with the same values as every other siêu việt app:
 //   keyboard=<id>,<vi|en>,<ascii+|grid4x8|qwerty>,<input mode: sieuviet|quốc ngữ>,<sieuviet|quốc ngữ|literal>,<adaptive punctuation: 1|0>,<name>
 //   active=<id>
+//   shiftShuffleRange=<0–99, optional: keyboards a Shift tap cycles over from the anchor; 0 is all>
+//   shiftAnchor=<id, optional: where that window starts when it is not active>
 // Version 3 lines have no adaptive field (on); version 2 lines also have no input
 // mode (siêu việt). Version 1 snapshots (input=, output=) load as [that keyboard, English].
 inline Keyboard parseKeyboard(const std::string &value, int version = 4) {
@@ -45,6 +47,11 @@ inline Settings parseSettings(std::istream &file) {
         else if (line.rfind("language=", 0) == 0) result.language = design::supportedLanguage(line.substr(9));
         else if (line.rfind("active=", 0) == 0) result.active = line.substr(7);
         else if (line.rfind("shiftTapSeconds=", 0) == 0) result.shiftTapSeconds = line.substr(16);
+        else if (line.rfind("shiftShuffleRange=", 0) == 0) {
+            const int range = std::atoi(line.c_str() + 18);
+            result.shiftShuffleRange = range >= 0 && range <= maximumShiftShuffleRange ? range : 0;
+        }
+        else if (line.rfind("shiftAnchor=", 0) == 0) result.shiftAnchor = line.substr(12);
         else if (line.rfind("keyboard=", 0) == 0) {
             auto keyboard = parseKeyboard(line.substr(9), version);
             if (!keyboard.id.empty()) result.keyboards.push_back(keyboard);
@@ -58,6 +65,8 @@ inline std::string formatSettings(const Settings &settings) {
     const auto list = keyboardList(settings);
     result += "active=" + (settings.active.empty() ? list.front().id : settings.active) + "\n";
     if (!settings.shiftTapSeconds.empty()) result += "shiftTapSeconds=" + settings.shiftTapSeconds + "\n";
+    if (settings.shiftShuffleRange != 0) result += "shiftShuffleRange=" + std::to_string(settings.shiftShuffleRange) + "\n";
+    if (!settings.shiftAnchor.empty() && settings.shiftAnchor != settings.active) result += "shiftAnchor=" + settings.shiftAnchor + "\n";
     for (const auto &keyboard : list) result += "keyboard=" + formatKeyboard(keyboard) + "\n";
     return result;
 }

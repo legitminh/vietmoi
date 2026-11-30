@@ -21,6 +21,19 @@ defaults.set(-0.1, forKey: "shiftTapSeconds.v1")
 expect(preferences.shiftTapSeconds == 0.20, "Invalid stored preference falls back to the default")
 defaults.set("bad value", forKey: "shiftTapSeconds.v1")
 expect(preferences.shiftTapSeconds == 0.20, "Malformed preferences recover")
+expect(preferences.shiftShuffleRange == 0, "Shift shuffle range defaults to every keyboard")
+expect(preferences.setShiftShuffleRange(2) && KeyboardPreferences(defaults: defaults).shiftShuffleRange == 2, "Shift shuffle range survives restart")
+for invalid in [-1, 100] {
+    expect(!preferences.setShiftShuffleRange(invalid) && preferences.shiftShuffleRange == 2, "Invalid ranges keep the saved value")
+}
+defaults.set(1.5, forKey: "shiftShuffleRange.v1")
+expect(preferences.shiftShuffleRange == 0, "A fractional stored range falls back to every keyboard")
+expect(ShiftShuffle.window(count: 3, anchor: 1, range: 2) == [1, 2], "Range 2 from index 1 is 1 and 2")
+expect(ShiftShuffle.window(count: 3, anchor: 2, range: 2) == [2, 0], "A window past the end wraps")
+expect(ShiftShuffle.window(count: 3, anchor: 1, range: 0) == [1, 2, 0] && ShiftShuffle.window(count: 3, anchor: 1, range: 9) == [1, 2, 0],
+       "0 or a range beyond the list is every keyboard")
+expect(ShiftShuffle.next(after: 0, count: 3, anchor: 1, range: 2) == 1, "Outside the window, Shift returns to its start")
+expect(ShiftShuffle.previous(before: 1, count: 3, anchor: 1, range: 2) == 2, "Stepping back wraps within the window")
 
 var tap = ShiftTapDetector()
 tap.press(at: 0, threshold: 0.2, isolated: true)
