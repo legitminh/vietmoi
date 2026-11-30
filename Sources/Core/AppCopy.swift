@@ -157,6 +157,10 @@ enum AppCopy {
         "adaptivePunctuationOn": "dấu câu thích ứng: bật",
         "adaptivePunctuationOff": "dấu câu thích ứng: tắt",
         "adaptivePunctuationHelp": "sau một khối tiếng việt, , . ? ! ; : thay khoảng trắng tự động rồi thêm một khoảng trắng: \"mệt quá \" + \"!\" → \"mệt quá! \".",
+        "keyboardPicker": "chọn bàn phím",
+        "keyboardPickerHint": "nhấn phím bên cạnh · ↑↓ rồi return · esc để giữ nguyên",
+        "shiftPicker": "nhấn shift hai lần",
+        "shiftPickerHelp": "trên máy tính, nhấn nhanh shift trái hai lần để hiện danh sách mọi bàn phím, rồi nhấn một phím để chọn, kể cả bàn phím ngoài phạm vi xoay vòng của shift. bàn phím trong phạm vi được in đậm và gạch chân.",
     ]
     private static let english: [String: String] = [
         "tagline": "vietnamese, one choice at a time.",
@@ -304,6 +308,10 @@ enum AppCopy {
         "adaptivePunctuationOn": "adaptive punctuation: on",
         "adaptivePunctuationOff": "adaptive punctuation: off",
         "adaptivePunctuationHelp": "after a vietnamese block, , . ? ! ; : replace its automatic space and then add one: \"mệt quá \" + \"!\" → \"mệt quá! \".",
+        "keyboardPicker": "choose a keyboard",
+        "keyboardPickerHint": "press the key beside it · ↑↓ then return · esc to keep",
+        "shiftPicker": "double shift",
+        "shiftPickerHelp": "on a computer, tap left shift twice to list every keyboard, then press a key to pick one, even outside shift's cycle. keyboards in the cycle are bold and underlined.",
     ]
     private static let chinese: [String: String] = [
         "tagline": "越南语，一次一个选择。",
@@ -451,5 +459,9 @@ enum AppCopy {
         "adaptivePunctuationOn": "自适应标点：开",
         "adaptivePunctuationOff": "自适应标点：关",
         "adaptivePunctuationHelp": "在越南语音节块之后，, . ? ! ; : 会替换自动空格并在后面加一个空格：\"mệt quá \" + \"!\" → \"mệt quá! \"。",
+        "keyboardPicker": "选择键盘",
+        "keyboardPickerHint": "按旁边的键 · ↑↓ 后按 return · esc 保持不变",
+        "shiftPicker": "连按两次 shift",
+        "shiftPickerHelp": "在电脑上，快速连按两次左 shift 可列出所有键盘，再按一个键选择，包括 shift 轮换范围之外的键盘。轮换范围内的键盘以粗体加下划线显示。",
     ]
 }

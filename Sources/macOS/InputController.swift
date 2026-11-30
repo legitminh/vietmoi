@@ -42,6 +42,11 @@ final class InputSession {
     private let keyIsDown: (UInt16) -> Bool
     private let switchKeyboard: () -> Void
     private let englishWords: (String) -> [String]
+    private let pickerEnabled: () -> Bool
+    private let keyboardList: () -> [KeyboardProfile]
+    private let selectKeyboard: (UUID) -> Void
+    /// The keyboards a Shift tap cycles over; the picker draws them bold and underlined.
+    private let shiftBound: () -> Set<UUID>
     private var chinese: ShuangpinEngine
     private var currentProfile: KeyboardProfile?
     private var predictionRequest: Operation?
@@ -71,13 +76,22 @@ final class InputSession {
          englishWords: @escaping (String) -> [String] = { prefix in
              NSSpellChecker.shared.completions(forPartialWordRange: NSRange(location: 0, length: prefix.utf16.count),
                                                in: prefix, language: "en_US", inSpellDocumentWithTag: 0) ?? []
-         }) {
+         },
+         pickerEnabled: @escaping () -> Bool = { KeyboardPreferences.shared.shiftPicker },
+         keyboardList: @escaping () -> [KeyboardProfile] = { KeyboardProfiles.shared.profiles },
+         selectKeyboard: @escaping (UUID) -> Void = { KeyboardProfiles.shared.select($0) },
+         // Every keyboard until the Shift shuffle range narrows the cycle.
+         shiftBound: @escaping () -> Set<UUID> = { Set(KeyboardProfiles.shared.profiles.map(\.id)) }) {
         self.showGuide = showGuide
         self.profileProvider = profileProvider
         self.shiftTapThreshold = shiftTapThreshold
         self.keyIsDown = keyIsDown
         self.switchKeyboard = switchKeyboard
         self.englishWords = englishWords
+        self.pickerEnabled = pickerEnabled
+        self.keyboardList = keyboardList
+        self.selectKeyboard = selectKeyboard
+        self.shiftBound = shiftBound
         self.submitCompletion = submitCompletion
         self.chinese = ShuangpinEngine(dictionary: chineseDictionary)
     }
@@ -98,6 +112,14 @@ final class InputSession {
     private var leftShiftDown = false
     private var rightShiftDown = false
     private var shiftTap = ShiftTapDetector()
+    private var shiftDoubleTap = ShiftDoubleTap()
+    /// The keyboard the last Shift tap left, which a double tap returns to before opening the picker.
+    private var tapLeft: UUID?
+    /// The open keyboard picker (a double left-Shift tap); the guide shows it instead of the keyboard.
+    private var picker: KeyboardPicker?
+    /// Picker keys swallowed on key down, whose key ups are swallowed too.
+    private var pickerKeys: Set<UInt16> = []
+    var isPicking: Bool { picker != nil }
     private var notice: String?
     private let unspecified = NSRange(location: NSNotFound, length: NSNotFound)
 
@@ -125,6 +147,7 @@ final class InputSession {
         invalidateSuggestions()
         traceShift("deactivate", sender: sender)
         resetShiftTracking()
+        closePicker()
         finishComposition(sender)
         history.removeAll()
         // A redraw still queued from the last key must not bring the guide back.
@@ -146,6 +169,8 @@ final class InputSession {
                             withModifier flags: Int, continueTracking keepTracking: UnsafeMutablePointer<ObjCBool>!,
                             client sender: Any!) -> Bool {
         shiftTap.interrupt()
+        shiftDoubleTap.interrupt()
+        closePicker()
         finishComposition(sender)
         history.removeAll()
         return false
@@ -162,15 +187,22 @@ final class InputSession {
         reconcileShiftState(event)
         if event.type == .leftMouseDown {
             shiftTap.interrupt()
+            shiftDoubleTap.interrupt()
+            // Clicks on the picker's own entries reach the panel, never the text client: this one is elsewhere.
+            if picker != nil { closePicker(); refresh(sender) }
             finishComposition(sender)
             history.removeAll()
             return false
         }
         if event.type == .keyUp {
             shiftTap.keyUp(event.keyCode)
-            return false
+            return pickerKeys.remove(event.keyCode) != nil
         }
-        if event.type == .keyDown { shiftTap.keyDown(event.keyCode) }
+        if event.type == .keyDown {
+            shiftTap.keyDown(event.keyCode)
+            shiftDoubleTap.interrupt()
+            if pickKeyboard(event, sender: sender) { return true }
+        }
         if !marked && !isPending { invalidateHistoryIfMoved(client) }
         let shortcuts = event.modifierFlags.intersection([.command, .control, .option])
         if event.type == .flagsChanged {
@@ -646,6 +678,46 @@ final class InputSession {
         leftShiftDown = false
         rightShiftDown = false
         shiftTap.reset()
+        shiftDoubleTap.interrupt()
+    }
+
+    private func openPicker(current: UUID) {
+        picker = KeyboardPicker(profiles: keyboardList(), current: current, inBound: shiftBound())
+    }
+    private func closePicker() { picker = nil }
+
+    /// Keys while the picker is open: true when the picker used the key.
+    private func pickKeyboard(_ event: NSEvent, sender: Any!) -> Bool {
+        guard var open = picker else { return false }
+        let shortcuts = event.modifierFlags.intersection([.command, .control, .option])
+        let action = shortcuts.isEmpty ? open.press(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers)
+                                       : .passThrough
+        switch action {
+        case .none:
+            picker = open
+        case .choose(let id):
+            closePicker()
+            if id != currentProfile?.id { selectKeyboard(id) }
+            syncProfile(sender)
+        case .close:
+            closePicker()
+        case .passThrough:
+            closePicker()
+            refresh(sender)
+            return false
+        }
+        pickerKeys.insert(event.keyCode)
+        refresh(sender)
+        return true
+    }
+
+    private func choosePicked(_ index: Int, sender: Any!) {
+        guard let entries = picker?.entries, entries.indices.contains(index) else { return }
+        let entry = entries[index]
+        closePicker()
+        if entry.id != currentProfile?.id { selectKeyboard(entry.id) }
+        syncProfile(sender)
+        refresh(sender)
     }
 
     private func reconcileShiftState(_ event: NSEvent) {
@@ -687,7 +759,18 @@ final class InputSession {
             if shiftTap.release(at: event.timestamp) {
                 finishComposition(sender)
                 history.removeAll()
-                switchKeyboard()
+                if picker != nil {
+                    // A Shift tap while the list is open closes it, staying on the current keyboard.
+                    closePicker()
+                } else if pickerEnabled() && shiftDoubleTap.tap(at: event.timestamp), let left = tapLeft {
+                    // The double tap undoes its first tap's switch, then lists every keyboard.
+                    if left != currentProfile?.id { selectKeyboard(left) }
+                    syncProfile(sender)
+                    openPicker(current: left)
+                } else {
+                    tapLeft = currentProfile?.id
+                    switchKeyboard()
+                }
                 syncProfile(sender)
                 refresh(sender)
             }
@@ -936,6 +1019,13 @@ final class InputSession {
         var rect = NSRect.zero
         if let client = sender as? IMKTextInput {
             _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &rect)
+        }
+        if let picker = picker {
+            // The list replaces the on-screen keyboard while it is open.
+            KeyboardPanel.shared.show(picker: picker, caret: rect.height > 0 ? rect : nil, onChoose: { [weak self] index in
+                self?.choosePicked(index, sender: sender)
+            })
+            return
         }
         if currentProfile?.language == .chinese {
             scheduleChineseCompletions(sender)

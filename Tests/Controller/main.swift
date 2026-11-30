@@ -87,7 +87,8 @@ englishFixture.suggestionsEnabled = false
 let dictionary = ShuangpinDictionary(contents: try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8))
 let controller = InputSession(showGuide: false, profileProvider: { persistentASCII ? englishFixture : testProfile },
                               shiftTapThreshold: { tapThreshold }, keyIsDown: { physicalKeys.contains($0) },
-                              switchKeyboard: { persistentASCII.toggle() }, chineseDictionary: dictionary)
+                              switchKeyboard: { persistentASCII.toggle() }, chineseDictionary: dictionary,
+                              pickerEnabled: { false })
 @discardableResult func press(_ key: UInt16, characters: String = "", flags: NSEvent.ModifierFlags = [], type: NSEvent.EventType = .keyDown, at time: TimeInterval? = nil, autoRelease: Bool = true, isRepeat: Bool = false) -> Bool {
     eventTime = time ?? eventTime + 0.01
     if type == .flagsChanged && [56,60].contains(key) {
@@ -807,7 +808,8 @@ languageProfiles.update(languageProfiles.add(), language: .chinese)
 languageProfiles.select(languageProfiles.profiles[1].id)
 let multilingual = InputSession(showGuide: false, profileProvider: { languageProfiles.active }, keyIsDown: { _ in false },
     switchKeyboard: { languageProfiles.selectNext() }, chineseDictionary: dictionary,
-    submitCompletion: { work, receive in receive(work()); return nil }, englishWords: { _ in ["hello", "help"] })
+    submitCompletion: { work, receive in receive(work()); return nil }, englishWords: { _ in ["hello", "help"] },
+    pickerEnabled: { false })
 func multilingualKey(_ code: UInt16, _ value: String = "", type: NSEvent.EventType = .keyDown, flags: NSEvent.ModifierFlags = []) -> Bool {
     eventTime += 0.01
     let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: eventTime,
@@ -902,5 +904,69 @@ multilingualLetters("os")
 expect(multilingualKey(51) && document.text == "ab", "Backspace removes the visible vowel first")
 expect(!multilingualKey(51), "then deletes as usual instead of the invisible onset")
 multilingual.deactivateServer(document)
+
+// A double left-Shift tap opens the keyboard picker; a key picks any keyboard, inside the Shift range or not.
+var pickerOn = true
+var bound: Set<UUID> = []
+let picking = InputSession(showGuide: false, profileProvider: { languageProfiles.active }, keyIsDown: { _ in false },
+    switchKeyboard: { languageProfiles.selectNext() }, chineseDictionary: dictionary,
+    submitCompletion: { work, receive in receive(work()); return nil }, englishWords: { _ in [] },
+    pickerEnabled: { pickerOn }, keyboardList: { languageProfiles.profiles },
+    selectKeyboard: { languageProfiles.select($0) }, shiftBound: { bound })
+func pickingKey(_ code: UInt16, _ value: String = "", type: NSEvent.EventType = .keyDown, flags: NSEvent.ModifierFlags = [],
+                after gap: TimeInterval = 0.05) -> Bool {
+    eventTime += gap
+    let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: eventTime,
+        windowNumber: 0, context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: code)!
+    let handled = picking.handle(event, client: document)
+    if type == .keyDown { _ = pickingKey(code, value, type: .keyUp, after: 0.01) }
+    return handled
+}
+func pickingTap(after gap: TimeInterval = 0.05) {
+    _ = pickingKey(56, type: .flagsChanged, flags: .shift, after: gap)
+    _ = pickingKey(56, type: .flagsChanged)
+}
+let ids = languageProfiles.profiles.map(\.id)
+languageProfiles.select(ids[0])
+bound = [ids[0], ids[1]]
+resetDocument("")
+picking.activateServer(document)
+pickingTap()
+expect(languageProfiles.active.id == ids[1] && !picking.isPicking, "One Shift tap still switches at once")
+pickingTap()
+expect(picking.isPicking && languageProfiles.active.id == ids[0], "A double tap returns to the first keyboard and opens the picker")
+expect(pickingKey(20, "3") && !picking.isPicking && languageProfiles.active.id == ids[2],
+       "The key beside a keyboard picks it, even outside the Shift range")
+expect(document.text == "", "The picking key types nothing")
+pickingTap(after: 1); pickingTap()
+expect(picking.isPicking && languageProfiles.active.id == ids[2], "The picker opens on the keyboard the double tap started from")
+_ = pickingKey(126); _ = pickingKey(126)
+expect(pickingKey(36) && languageProfiles.active.id == ids[0] && !picking.isPicking, "Up twice and Return picks the highlighted keyboard")
+pickingTap(after: 1); pickingTap()
+expect(pickingKey(53) && !picking.isPicking && languageProfiles.active.id == ids[0], "Esc closes the picker without a change")
+pickingTap(after: 1); pickingTap()
+pickingTap(after: 1)
+expect(!picking.isPicking && languageProfiles.active.id == ids[0], "A Shift tap closes the picker and stays")
+pickingTap(after: 1); pickingTap()
+_ = pickingKey(ASCIIKeyboardLayout.keyCodesByLabel["z"]!, "z")
+expect(!picking.isPicking && !document.text.isEmpty, "A key without an entry closes the picker and types as usual")
+pickingTap(after: 1); pickingTap(after: 0.6)
+expect(!picking.isPicking && languageProfiles.active.id == ids[2], "Slow taps are two single taps")
+_ = pickingKey(49, " ", after: 1)
+pickingTap(); _ = pickingKey(ASCIIKeyboardLayout.keyCodesByLabel["a"]!, "a"); pickingTap()
+expect(!picking.isPicking, "A key between the taps makes them two single taps")
+pickerOn = false
+pickingTap(after: 1); pickingTap()
+expect(!picking.isPicking, "With the setting off, a double tap is two single taps")
+picking.deactivateServer(document)
+var picker = KeyboardPicker(profiles: languageProfiles.profiles, current: ids[1], inBound: [ids[0]])
+expect(picker.entries.map(\.key) == ["1", "2", "3"] && picker.highlighted == 1, "Entries are keyed 1, 2, 3 and start on the current keyboard")
+expect(picker.entries.map(\.inBound) == [true, false, false], "Entries know whether Shift reaches them")
+expect(picker.entries.map(\.name) == languageProfiles.profiles.map { $0.languageLabel(among: languageProfiles.profiles) },
+       "Entries use the keyboards' language labels")
+expect(picker.press(keyCode: 125, characters: nil) == .none && picker.highlighted == 2, "Down moves the highlight")
+expect(picker.press(keyCode: 125, characters: nil) == .none && picker.highlighted == 0, "Down wraps to the top")
+var doubleTap = ShiftDoubleTap()
+expect(!doubleTap.tap(at: 1) && doubleTap.tap(at: 1.3) && !doubleTap.tap(at: 1.4), "A double tap is two taps, and a third starts over")
 print("Passed \(checks) native document-session and Shift interaction checks.")
 

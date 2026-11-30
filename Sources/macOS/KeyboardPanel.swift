@@ -24,6 +24,10 @@ final class KeyboardPanel: NSObject {
     private var suggestionLabels: [NSButton] = []
     private var onChoose: ((Int) -> Void)?
     private let chineseKeyboard = ASCIIKeyboardView(frame: NSRect(x: 16, y: 14, width: 552, height: 144), physicalLabels: true)
+    /// The keyboard picker (a double Shift tap): a title, one row per keyboard and a hint.
+    private var pickerRows: [NSButton] = []
+    private let pickerTitle = NSTextField(labelWithString: "")
+    private let pickerHint = NSTextField(labelWithString: "")
 
     private override init() {
         panel = GuidePanel(contentRect: NSRect(x: 0, y: 0, width: 584, height: 288),
@@ -78,6 +82,13 @@ final class KeyboardPanel: NSObject {
             content.addSubview(label)
             suggestionLabels.append(label)
         }
+        for field in [pickerTitle, pickerHint] {
+            field.isHidden = true
+            field.textColor = AppTheme.muted
+            field.font = AppTheme.font(12, weight: .medium)
+            field.lineBreakMode = .byTruncatingTail
+            content.addSubview(field)
+        }
 
     }
 
@@ -87,6 +98,7 @@ final class KeyboardPanel: NSObject {
               numbered: Bool = true, onChoose: ((Int) -> Void)? = nil) {
         guard (showKeyboard || !suggestions.isEmpty), !SettingsWindow.shared.isFrontmost else { hide(); return }
         self.onChoose = onChoose
+        hidePicker()
         chineseKeyboard.isHidden = true
         let useASCII = inputType == .asciiPlus || engine.ascii
         let baseHeight: CGFloat = showKeyboard ? (useASCII ? 168 : 250) : 0
@@ -146,6 +158,7 @@ final class KeyboardPanel: NSObject {
     func show(chinese: ShuangpinEngine, caret: NSRect?, showKeyboard: Bool, onChoose: ((Int) -> Void)? = nil) {
         guard (showKeyboard || chinese.isPending), !SettingsWindow.shared.isFrontmost else { hide(); return }
         self.onChoose = onChoose
+        hidePicker()
         let rows = (chinese.visibleCandidates.count + 2) / 3
         let base: CGFloat = showKeyboard ? 168 : 0
         panel.setContentSize(NSSize(width: 584, height: base + CGFloat(rows) * 36))
@@ -169,6 +182,60 @@ final class KeyboardPanel: NSObject {
         }
         if !showKeyboard && chinese.visibleCandidates.isEmpty { hide(); return }
         position(caret: caret)
+    }
+
+    /// The keyboard picker in place of the keyboard: every keyboard with the key that picks it.
+    /// Keyboards inside the Shift shuffle range are bold and underlined; the others are plain.
+    func show(picker: KeyboardPicker, caret: NSRect?, onChoose: @escaping (Int) -> Void) {
+        guard !SettingsWindow.shared.isFrontmost else { hide(); return }
+        self.onChoose = onChoose
+        asciiKeyboard.isHidden = true
+        chineseKeyboard.isHidden = true
+        cards.forEach { $0.0.isHidden = true }
+        suggestionLabels.forEach { $0.isHidden = true }
+        let rowHeight: CGFloat = 30, width: CGFloat = 320, header: CGFloat = 30, footer: CGFloat = 26
+        let entries = picker.entries
+        let height = header + CGFloat(entries.count) * rowHeight + footer + 8
+        panel.setContentSize(NSSize(width: width, height: height))
+        while pickerRows.count < entries.count {
+            let row = NSButton(title: "", target: self, action: #selector(chooseSuggestion(_:)))
+            row.tag = pickerRows.count
+            row.isBordered = false
+            row.setButtonType(.momentaryPushIn)
+            row.alignment = .left
+            row.wantsLayer = true
+            row.layer?.cornerRadius = AppDesign.keyRadius
+            row.layer?.borderWidth = AppDesign.borderWidth
+            panel.contentView?.addSubview(row)
+            pickerRows.append(row)
+        }
+        pickerTitle.stringValue = AppCopy.text("keyboardPicker")
+        pickerTitle.frame = NSRect(x: 14, y: height - header + 6, width: width - 28, height: 18)
+        pickerTitle.isHidden = false
+        for (index, row) in pickerRows.enumerated() {
+            guard entries.indices.contains(index) else { row.isHidden = true; continue }
+            let entry = entries[index]
+            let line = NSMutableAttributedString(string: (entry.key ?? " ") + "   ", attributes: [
+                .font: NSFont.monospacedSystemFont(ofSize: 13, weight: .medium), .foregroundColor: AppTheme.muted])
+            var name: [NSAttributedString.Key: Any] = [.font: AppTheme.font(15, weight: entry.inBound ? .bold : .regular),
+                                                       .foregroundColor: AppTheme.ink]
+            if entry.inBound { name[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            line.append(NSAttributedString(string: entry.name, attributes: name))
+            row.attributedTitle = line
+            row.setAccessibilityLabel(entry.name + (entry.key.map { ", " + $0 } ?? ""))
+            row.frame = NSRect(x: 10, y: height - header - CGFloat(index + 1) * rowHeight, width: width - 20, height: rowHeight - 3)
+            row.layer?.borderColor = (index == picker.highlighted ? AppTheme.ink : NSColor.clear).cgColor
+            row.isHidden = false
+        }
+        pickerHint.stringValue = AppCopy.text("keyboardPickerHint")
+        pickerHint.frame = NSRect(x: 14, y: 8, width: width - 28, height: 16)
+        pickerHint.isHidden = false
+        position(caret: caret)
+    }
+    private func hidePicker() {
+        pickerRows.forEach { $0.isHidden = true }
+        pickerTitle.isHidden = true
+        pickerHint.isHidden = true
     }
 
     @objc private func chooseSuggestion(_ sender: NSButton) { onChoose?(sender.tag) }

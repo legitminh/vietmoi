@@ -156,6 +156,10 @@ object AppCopy {
         "adaptivePunctuationOn" to "dấu câu thích ứng: bật",
         "adaptivePunctuationOff" to "dấu câu thích ứng: tắt",
         "adaptivePunctuationHelp" to "sau một khối tiếng việt, , . ? ! ; : thay khoảng trắng tự động rồi thêm một khoảng trắng: \"mệt quá \" + \"!\" → \"mệt quá! \".",
+        "keyboardPicker" to "chọn bàn phím",
+        "keyboardPickerHint" to "nhấn phím bên cạnh · ↑↓ rồi return · esc để giữ nguyên",
+        "shiftPicker" to "nhấn shift hai lần",
+        "shiftPickerHelp" to "trên máy tính, nhấn nhanh shift trái hai lần để hiện danh sách mọi bàn phím, rồi nhấn một phím để chọn, kể cả bàn phím ngoài phạm vi xoay vòng của shift. bàn phím trong phạm vi được in đậm và gạch chân.",
     )
     private val english = mapOf<String, String>(
         "tagline" to "vietnamese, one choice at a time.",
@@ -303,6 +307,10 @@ object AppCopy {
         "adaptivePunctuationOn" to "adaptive punctuation: on",
         "adaptivePunctuationOff" to "adaptive punctuation: off",
         "adaptivePunctuationHelp" to "after a vietnamese block, , . ? ! ; : replace its automatic space and then add one: \"mệt quá \" + \"!\" → \"mệt quá! \".",
+        "keyboardPicker" to "choose a keyboard",
+        "keyboardPickerHint" to "press the key beside it · ↑↓ then return · esc to keep",
+        "shiftPicker" to "double shift",
+        "shiftPickerHelp" to "on a computer, tap left shift twice to list every keyboard, then press a key to pick one, even outside shift's cycle. keyboards in the cycle are bold and underlined.",
     )
     private val chinese = mapOf<String, String>(
         "tagline" to "越南语，一次一个选择。",
@@ -450,5 +458,9 @@ object AppCopy {
         "adaptivePunctuationOn" to "自适应标点：开",
         "adaptivePunctuationOff" to "自适应标点：关",
         "adaptivePunctuationHelp" to "在越南语音节块之后，, . ? ! ; : 会替换自动空格并在后面加一个空格：\"mệt quá \" + \"!\" → \"mệt quá! \"。",
+        "keyboardPicker" to "选择键盘",
+        "keyboardPickerHint" to "按旁边的键 · ↑↓ 后按 return · esc 保持不变",
+        "shiftPicker" to "连按两次 shift",
+        "shiftPickerHelp" to "在电脑上，快速连按两次左 shift 可列出所有键盘，再按一个键选择，包括 shift 轮换范围之外的键盘。轮换范围内的键盘以粗体加下划线显示。",
     )
 }
