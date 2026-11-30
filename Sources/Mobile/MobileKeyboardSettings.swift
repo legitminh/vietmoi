@@ -14,6 +14,8 @@ struct MobileKeyboardSettings: Equatable {
     var profiles: [KeyboardProfile]
     var activeID: UUID
     var language: String = "vi"
+    /// Mobile: holding Shift and dragging out of it opens a list of every keyboard.
+    var keyboardDragSelection: Bool = true
     static let standard = MobileKeyboardSettings()
 
     init(input: InputType = .asciiPlus, output: OutputType = .sieuviet, language: String = "vi",
@@ -26,8 +28,9 @@ struct MobileKeyboardSettings: Equatable {
         activeID = Self.vietnameseID
         self.language = language
     }
-    init(profiles: [KeyboardProfile], activeID: UUID, language: String) {
+    init(profiles: [KeyboardProfile], activeID: UUID, language: String, keyboardDragSelection: Bool = true) {
         self.profiles = profiles; self.activeID = activeID; self.language = language
+        self.keyboardDragSelection = keyboardDragSelection
     }
     /// The keyboard selected in the app.
     var active: KeyboardProfile { profiles.first { $0.id == activeID } ?? profiles[0] }
@@ -64,7 +67,7 @@ struct MobileKeyboardSettings: Equatable {
     var supported: MobileKeyboardSettings {
         let list = profiles.isEmpty ? Self.standard.profiles : profiles.map(Self.restricted)
         return Self(profiles: list, activeID: list.contains { $0.id == activeID } ? activeID : list[0].id,
-                    language: AppCopy.supportedLanguage(language))
+                    language: AppCopy.supportedLanguage(language), keyboardDragSelection: keyboardDragSelection)
     }
 }
 
@@ -72,14 +75,15 @@ struct MobileKeyboardSettings: Equatable {
 #if !hasFeature(Embedded)
 extension MobileKeyboardSettings: Codable {
     private enum CodingKeys: String, CodingKey {
-        case profiles, activeID, language, input, output
+        case profiles, activeID, language, input, output, keyboardDragSelection
         case inputMode, suggestionsEnabled, keyboardLanguage, completionByLanguage  // 0.15 single-keyboard snapshots
     }
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let language = try values.decodeIfPresent(String.self, forKey: .language) ?? "vi"
         if let profiles = try values.decodeIfPresent([KeyboardProfile].self, forKey: .profiles), !profiles.isEmpty {
-            self.init(profiles: profiles, activeID: try values.decodeIfPresent(UUID.self, forKey: .activeID) ?? profiles[0].id, language: language)
+            self.init(profiles: profiles, activeID: try values.decodeIfPresent(UUID.self, forKey: .activeID) ?? profiles[0].id, language: language,
+                      keyboardDragSelection: try values.decodeIfPresent(Bool.self, forKey: .keyboardDragSelection) ?? true)
         } else {
             // A single-keyboard snapshot becomes that keyboard plus English, which the old Shift tap reached.
             self.init(input: (try? values.decode(InputType.self, forKey: .input)) ?? .asciiPlus,
@@ -103,6 +107,7 @@ extension MobileKeyboardSettings: Codable {
         try values.encode(profiles, forKey: .profiles)
         try values.encode(activeID, forKey: .activeID)
         try values.encode(language, forKey: .language)
+        try values.encode(keyboardDragSelection, forKey: .keyboardDragSelection)
     }
 }
 #endif
