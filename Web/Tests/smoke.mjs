@@ -118,4 +118,17 @@ type(' nihk');
 expect(state().suggestions[0], '你好', 'Shuangpin nihk offers 你好 first');
 type(' ');
 expect(value, 'ba ! má! hi 你好', 'Space chooses the first candidate');
+// Standard pinyin: the same Chinese keyboard switched to full pinyin on the English layout.
+wasm.sv_configure(write([`${ids[2]}\ten\t0.2`,
+  `${ids[0]}\tvi\tascii+\tsieuviet\tsieuviet\t1\tDefault keyboard`,
+  `${ids[1]}\ten\tqwerty\tliteral\tsieuviet\t1\tEnglish`,
+  `${ids[2]}\tzh\tPinyin\tSimplified Chinese\tsieuviet\t1\tChinese`].join('\n')));
+type('zhongguo');
+expect([value.endsWith("zhong'guo"), state().suggestions[0]], [true, '中国'], 'standard pinyin marks syllables and offers 中国');
+type(' ');
+expect(value, 'ba ! má! hi 你好中国', 'Space converts standard pinyin');
+type("xi'an");
+expect(state().suggestions[0], '西安', 'an apostrophe separates pinyin syllables');
+key('Enter');
+expect(value, "ba ! má! hi 你好中国xi'an", 'Return types the pinyin letters');
 console.log(`Passed ${checks} WebAssembly core checks (dictionary built in ${slices + 1} idle slices).`);

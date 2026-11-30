@@ -132,6 +132,8 @@ inline constexpr Copy copy[] = {
     {"keyboardLanguage.vietnamese", "tiếng việt", "vietnamese", "越南语"},
     {"keyboardLanguage.chinese", "tiếng trung", "chinese", "中文"},
     {"simplifiedChinese", "tiếng trung giản thể", "simplified chinese", "简体中文"},
+    {"pinyinInput", "pinyin chuẩn", "standard pinyin", "全拼"},
+    {"shuangpinInput", "shuangpin", "shuangpin", "双拼"},
     {"shiftTapHelp", "nhấn nhanh một mình để đổi bàn phím. giữ hoặc kết hợp phím khác để dùng shift bình thường.", "tap alone for the next keyboard. hold or combine with another key for normal shift.", "单独轻按可切换到下一个键盘。按住或与其他键组合则为普通 shift。"},
     {"theme", "màu giao diện", "color theme", "颜色主题"},
     {"themeLight", "sáng", "light", "浅色"},
