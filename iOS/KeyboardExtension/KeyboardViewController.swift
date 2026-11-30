@@ -49,10 +49,12 @@ final class KeyboardViewController: UIInputViewController {
     }
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        document?.hostDidUpdate()
         if document?.hasActiveDocument == true { surface?.session.documentDidChange() }
     }
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
+        document?.hostDidUpdate()
         if document?.hasActiveDocument == true { surface?.session.documentDidChange() }
     }
     override func viewWillDisappear(_ animated: Bool) {

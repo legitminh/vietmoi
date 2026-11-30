@@ -17,6 +17,27 @@ expect(EnglishCompletion.suffixes(context: "hello ", complete: { _ in ["hello"] 
 expect(KeyboardCursorMovement.verticalOffset(before: "abc\ndef", after: "ghi\njk", lines: -1) == -4, "Up preserves column")
 expect(KeyboardCursorMovement.verticalOffset(before: "abc", after: "\nxy\nz", lines: 1) == 3, "Down clamps to shorter line")
 expect(KeyboardCursorMovement.verticalOffset(before: "你好\n世", after: "界\n再见", lines: -1) == -3, "Cursor offsets count Unicode characters")
+// Space-bar line travel through a keyboard's document proxy: wrapped lines, kept column.
+let mono: (String) -> Double = { Double($0.count) }
+func line(_ before: String, _ after: String, up: Bool, x: Double? = nil, width: Double = 10) -> KeyboardLineStep? {
+    KeyboardCursorMovement.lineStep(before: before, after: after, up: up, x: x, width: width, measure: mono)
+}
+expect(KeyboardCursorMovement.wrap(Array("hello world again"), 0..<17, width: 10, measure: mono) == [0..<6, 6..<12, 12..<17], "Paragraphs wrap after spaces")
+expect(KeyboardCursorMovement.wrap(Array("abcdefghijkl"), 0..<12, width: 5, measure: mono) == [0..<5, 5..<10, 10..<12], "A long word wraps between characters")
+expect(line("hello world ag", "ain", up: true) == KeyboardLineStep(offset: -6, x: 2), "Up moves to the wrapped line above at the same column")
+expect(line("hello wo", "rld again", up: true, x: 2) == KeyboardLineStep(offset: -6, x: 2), "Up keeps the column across steps")
+expect(line("he", "llo world again", up: false) == KeyboardLineStep(offset: 6, x: 2), "Down moves to the wrapped line below")
+expect(line("hello world", " again", up: false) == KeyboardLineStep(offset: 6, x: 5), "Down keeps the column on the line below")
+expect(line("ab\nhello", " world again", up: true) == KeyboardLineStep(offset: -6, x: 5), "Up crosses a paragraph break into the shorter line above")
+expect(line("hello", "\nabc\nxyz", up: false) == KeyboardLineStep(offset: 4, x: 5), "Down crosses a paragraph break")
+expect(line("hello", " world", up: true) == KeyboardLineStep(offset: -6, x: 5, settles: true), "Up past the host's context steps onto the paragraph above")
+expect(line("", "hello", up: true) == nil, "Nothing above the top of the document")
+expect(line("hello", "", up: false) == nil, "Nothing below the end of the document")
+expect(line("he", "llo", up: false) == KeyboardLineStep(offset: 4, x: 2, settles: true), "Down past the host's context steps onto the paragraph below")
+expect(KeyboardCursorMovement.settle(before: "abc def", after: "\nhello", up: true, x: 2, width: 10, measure: mono) == -5, "Settling up places the caret on the paragraph's last line")
+expect(KeyboardCursorMovement.settle(before: "hello world again", after: "\nx", up: true, x: 2, width: 10, measure: mono) == -3, "Settling up uses the last wrapped line")
+expect(KeyboardCursorMovement.settle(before: "x\n", after: "abcdef", up: false, x: 3, width: 10, measure: mono) == 3, "Settling down places the caret on the paragraph's first line")
+expect(KeyboardCursorMovement.settle(before: "", after: "hello", up: true, x: 3, width: 10, measure: mono) == 0, "At the top of the document the caret stays put")
 var received = false
 let operation = CompletionScheduler.submit({ Thread.isMainThread }, receive: { ranOnMain in
     expect(!ranOnMain && Thread.isMainThread, "Prediction runs in the background and publishes on the main queue")

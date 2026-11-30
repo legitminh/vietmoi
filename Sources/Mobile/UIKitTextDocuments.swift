@@ -27,7 +27,75 @@ import UIKit
     func unmarkText() { proxy.unmarkText() }
     func insertText(_ text: String) { proxy.insertText(text) }
     func deleteBackward() { proxy.deleteBackward() }
-    func moveCursor(by offset: Int) { proxy.adjustTextPosition(byCharacterOffset: offset) }
+    func moveCursor(by offset: Int) {
+        // Sideways travel picks a new column; queued line steps still follow it.
+        lineX = nil
+        pendingSettle = nil
+        adjust(by: offset)
+    }
+
+    // Space-bar travel to the line above or below. The proxy's context is a copy
+    // the host refreshes after each move, and it often stops at a paragraph
+    // break, so each line is one step: move, wait for the new context, continue.
+    private var lineX: Double?
+    private var queuedLines = 0
+    private var pendingSettle: (up: Bool, x: Double)?
+    private var awaitingHost = false
+    private var waitGeneration = 0
+    func beginCursorMovement() { cancelLineTravel(); lineX = nil }
+    func moveCursorVertically(by lines: Int) {
+        queuedLines += lines
+        if !awaitingHost { continueLineTravel() }
+    }
+    /// The host sent new text or selection; a step that was waiting for it may go on.
+    func hostDidUpdate() {
+        guard awaitingHost else { return }
+        awaitingHost = false
+        continueLineTravel()
+    }
+    private func cancelLineTravel() { queuedLines = 0; pendingSettle = nil }
+    private func continueLineTravel() {
+        let before = proxy.documentContextBeforeInput ?? "", after = proxy.documentContextAfterInput ?? ""
+        let width = lineWidth
+        if let settle = pendingSettle {
+            pendingSettle = nil
+            let offset = KeyboardCursorMovement.settle(before: before, after: after, up: settle.up, x: settle.x, width: width, measure: measure)
+            if offset != 0 { adjust(by: offset); return }
+        }
+        guard queuedLines != 0 else { return }
+        let up = queuedLines < 0
+        queuedLines += up ? 1 : -1
+        guard let step = KeyboardCursorMovement.lineStep(before: before, after: after, up: up, x: lineX, width: width, measure: measure) else {
+            queuedLines = 0
+            return
+        }
+        lineX = step.x
+        if step.settles { pendingSettle = (up, step.x) }
+        if step.offset != 0 { adjust(by: step.offset) } else { continueLineTravel() }
+    }
+    /// Moves the caret, then holds further line steps until the host reports the new
+    /// context, or briefly at most if it never does.
+    private func adjust(by offset: Int) {
+        proxy.adjustTextPosition(byCharacterOffset: offset)
+        awaitingHost = true
+        waitGeneration += 1
+        let generation = waitGeneration
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard let self = self, self.waitGeneration == generation else { return }
+            self.hostDidUpdate()
+        }
+    }
+    /// The host's text field is unknown to a keyboard; a full-width field in the
+    /// system body font is the usual case (Notes, Mail, most editors).
+    private var lineWidth: Double {
+        let width = controller.view.bounds.width - 40
+        return width > 120 ? Double(width) : 0
+    }
+    private let font = UIFont.preferredFont(forTextStyle: .body)
+    private func measure(_ text: String) -> Double {
+        Double((text as NSString).size(withAttributes: [.font: font]).width)
+    }
 }
 
 @MainActor final class EditorTextDocument: MobileTextDocument {
