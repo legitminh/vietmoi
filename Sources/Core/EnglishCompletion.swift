@@ -20,4 +20,15 @@ enum EnglishCompletion {
             return seen.insert(suffix).inserted ? suffix : nil
         }.prefix(limit).map { $0 }
     }
+
+    /// Fresh spell-checker suggestions arrive a moment after the shown ones were
+    /// carried over from the shorter word. Suggestions still on screen keep their
+    /// slots, so the row never reorders under the writer's finger; new ones follow.
+    static func steady(shown: [String], fresh: [String], limit: Int = 9) -> [String] {
+        let available = Set(fresh)
+        var seen = Set<String>()
+        let kept = shown.filter { available.contains($0) && seen.insert($0).inserted }
+        let added = fresh.filter { seen.insert($0).inserted }
+        return Array((kept + added).prefix(limit))
+    }
 }

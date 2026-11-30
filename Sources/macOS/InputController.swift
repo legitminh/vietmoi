@@ -495,7 +495,7 @@ final class InputSession {
             EnglishCompletion.suffixes(context: context, complete: complete)
         }, { [weak self] values in
             guard let self = self, self.predictionKey == key else { return }
-            self.cachedSuggestions = values
+            self.cachedSuggestions = EnglishCompletion.steady(shown: self.cachedSuggestions, fresh: values)
             self.refresh(client)
         })
         return cachedSuggestions
