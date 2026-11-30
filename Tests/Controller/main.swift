@@ -869,6 +869,7 @@ expect(multilingualKey(18, "1") && document.text.hasPrefix("hello hel你好中�
 multilingualLetters("hao")
 expect(multilingualKey(36) && document.text == "hello hel你好中国你好我爱你hao", "Standard pinyin Return types the letters")
 languageProfiles.update(languageProfiles.active.id, input: .microsoftShuangpin)
+resetDocument("hello hel你好中国")
 _ = multilingualKey(56, type: .flagsChanged, flags: .shift)
 _ = multilingualKey(56, type: .flagsChanged)
 expect(languageProfiles.active.language == .vietnamese, "Saved keyboard cycling wraps Chinese to the first keyboard")
