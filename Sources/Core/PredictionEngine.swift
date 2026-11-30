@@ -95,6 +95,7 @@ enum VietnamesePredictionEngine {
         if !normalizedPrefix.isEmpty, base.hasSuffix(normalizedPrefix) {
             base.removeLast(normalizedPrefix.count)
         }
+        guard WordInProgress.canComplete(base + normalizedPrefix) else { return [] }
         let contextWords = words(in: base)
         var best: [String: Int] = [:]
 
