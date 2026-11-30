@@ -150,6 +150,10 @@ extension MobileTextDocument {
         scheduleSuggestions()
         onChange?()
     }
+    #if !hasFeature(Embedded)
+    /// The active keyboard's language label, numbered when the list has several of that language.
+    var keyboardLabel: String { profile.languageLabel(among: settings.profiles) }
+    #endif
     /// The keyboard a Shift tap moves to.
     var nextProfile: KeyboardProfile {
         let index = settings.profiles.firstIndex { $0.id == profile.id } ?? -1

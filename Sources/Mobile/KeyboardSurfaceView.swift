@@ -271,7 +271,7 @@ final class KeyboardSurfaceView: UIInputView {
     func showKeyboardName() {
         spaceNameFade?.cancel()
         spaceName.layer.removeAllAnimations()
-        spaceName.text = session.profile.displayName
+        spaceName.text = session.keyboardLabel
         spaceName.textColor = AppTheme.keyColor(space.keyPosition)
         spaceName.alpha = 1
         let fade = DispatchWorkItem { [weak self] in

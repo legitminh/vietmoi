@@ -114,6 +114,13 @@ struct KeyboardProfile: Equatable, Identifiable {
     var displayName: String {
         ["Default keyboard", "Vietnamese", "Bàn phím mặc định"].contains(name) ? language.displayName : name
     }
+    /// The keyboard's language, numbered by list order when several keyboards share it ("tiếng anh 2").
+    /// The space bar shows it after a switch; keyboard pickers use the same label.
+    func languageLabel(among profiles: [KeyboardProfile]) -> String {
+        let same = profiles.filter { $0.language == language }
+        guard same.count > 1, let index = same.firstIndex(where: { $0.id == id }) else { return language.displayName }
+        return "\(language.displayName) \(index + 1)"
+    }
     #endif
     init(id: UUID, name: String, language: KeyboardLanguage? = nil, inputType: InputType, outputType: OutputType,
          showVirtualKeyboard: Bool = true, suggestionsEnabled: Bool = true) {

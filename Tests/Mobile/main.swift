@@ -60,6 +60,16 @@ import Foundation
         let english = MobileKeyboardSettings(output: .quocNgu, language: "en", inputMode: .quocNgu)
         expect(try! JSONDecoder().decode(MobileKeyboardSettings.self, from: JSONEncoder().encode(english)) == english, "English persists alongside input/output")
         expect(MobileKeyboardSettings(language: "unknown").supported.language == "vi", "Unsupported language falls back to Vietnamese")
+        let labelVietnamese = KeyboardProfile(id: UUID(), name: "Default keyboard", inputType: .asciiPlus, outputType: .sieuviet)
+        let labelEnglish = KeyboardProfile(id: UUID(), name: "English", language: .english, inputType: .qwerty, outputType: .literal)
+        let labelGrid = KeyboardProfile(id: UUID(), name: "Keyboard 2", inputType: .grid4x8, outputType: .quocNgu)
+        let labelList = [labelVietnamese, labelEnglish, labelGrid]
+        let labelLanguage = AppCopy.language
+        AppCopy.language = "en"
+        expect(labelEnglish.languageLabel(among: labelList) == "english", "A keyboard alone in its language is named by the language")
+        expect(labelVietnamese.languageLabel(among: labelList) == "vietnamese 1" && labelGrid.languageLabel(among: labelList) == "vietnamese 2",
+               "Keyboards sharing a language are numbered in list order")
+        AppCopy.language = labelLanguage
         let doc = TestMobileDocument()
         var settings = MobileKeyboardSettings(suggestionsEnabled: false)
         let session = MobileInputSession(document: doc, defaults: defaults, settingsProvider: { settings })
