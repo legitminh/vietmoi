@@ -16,6 +16,8 @@ struct MobileKeyboardSettings: Equatable {
     var language: String = "vi"
     /// How many recently used keyboards a Shift tap cycles over; 0 is all. See ShiftShuffle.
     var shiftShuffleRange = ShiftShuffle.defaultRange
+    /// Mobile: holding Shift and dragging out of it opens a list of every keyboard.
+    var keyboardDragSelection: Bool = true
     static let standard = MobileKeyboardSettings()
 
     init(input: InputType = .asciiPlus, output: OutputType = .sieuviet, language: String = "vi",
@@ -28,9 +30,11 @@ struct MobileKeyboardSettings: Equatable {
         activeID = Self.vietnameseID
         self.language = language
     }
-    init(profiles: [KeyboardProfile], activeID: UUID, language: String, shiftShuffleRange: Int = ShiftShuffle.defaultRange) {
+    init(profiles: [KeyboardProfile], activeID: UUID, language: String, shiftShuffleRange: Int = ShiftShuffle.defaultRange,
+         keyboardDragSelection: Bool = true) {
         self.profiles = profiles; self.activeID = activeID; self.language = language
         self.shiftShuffleRange = shiftShuffleRange
+        self.keyboardDragSelection = keyboardDragSelection
     }
     /// The keyboard selected in the app.
     var active: KeyboardProfile { profiles.first { $0.id == activeID } ?? profiles[0] }
@@ -68,7 +72,8 @@ struct MobileKeyboardSettings: Equatable {
         let list = profiles.isEmpty ? Self.standard.profiles : profiles.map(Self.restricted)
         return Self(profiles: list, activeID: list.contains { $0.id == activeID } ? activeID : list[0].id,
                     language: AppCopy.supportedLanguage(language),
-                    shiftShuffleRange: ShiftShuffle.isValid(shiftShuffleRange) ? shiftShuffleRange : ShiftShuffle.defaultRange)
+                    shiftShuffleRange: ShiftShuffle.isValid(shiftShuffleRange) ? shiftShuffleRange : ShiftShuffle.defaultRange,
+                    keyboardDragSelection: keyboardDragSelection)
     }
 }
 
@@ -76,7 +81,7 @@ struct MobileKeyboardSettings: Equatable {
 #if !hasFeature(Embedded)
 extension MobileKeyboardSettings: Codable {
     private enum CodingKeys: String, CodingKey {
-        case profiles, activeID, language, input, output, shiftShuffleRange
+        case profiles, activeID, language, input, output, shiftShuffleRange, keyboardDragSelection
         case inputMode, suggestionsEnabled, keyboardLanguage, completionByLanguage  // 0.15 single-keyboard snapshots
     }
     init(from decoder: Decoder) throws {
@@ -84,7 +89,8 @@ extension MobileKeyboardSettings: Codable {
         let language = try values.decodeIfPresent(String.self, forKey: .language) ?? "vi"
         if let profiles = try values.decodeIfPresent([KeyboardProfile].self, forKey: .profiles), !profiles.isEmpty {
             self.init(profiles: profiles, activeID: try values.decodeIfPresent(UUID.self, forKey: .activeID) ?? profiles[0].id, language: language,
-                      shiftShuffleRange: (try? values.decodeIfPresent(Int.self, forKey: .shiftShuffleRange)) ?? ShiftShuffle.defaultRange)
+                      shiftShuffleRange: (try? values.decodeIfPresent(Int.self, forKey: .shiftShuffleRange)) ?? ShiftShuffle.defaultRange,
+                      keyboardDragSelection: try values.decodeIfPresent(Bool.self, forKey: .keyboardDragSelection) ?? true)
         } else {
             // A single-keyboard snapshot becomes that keyboard plus English, which the old Shift tap reached.
             self.init(input: (try? values.decode(InputType.self, forKey: .input)) ?? .asciiPlus,
@@ -109,6 +115,7 @@ extension MobileKeyboardSettings: Codable {
         try values.encode(activeID, forKey: .activeID)
         try values.encode(language, forKey: .language)
         try values.encode(shiftShuffleRange, forKey: .shiftShuffleRange)
+        try values.encode(keyboardDragSelection, forKey: .keyboardDragSelection)
     }
 }
 #endif

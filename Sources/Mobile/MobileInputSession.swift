@@ -192,6 +192,18 @@ extension MobileTextDocument {
         }
     }
     private func selectNextKeyboard() { select(nextProfile) }
+    /// Every listed keyboard, in order, for the Shift drag list. It ignores any Shift tap range.
+    var keyboards: [KeyboardProfile] { settings.profiles }
+    /// Holding Shift and dragging out of it lists every keyboard (a mobile setting, on by default).
+    var keyboardDragSelection: Bool { settings.keyboardDragSelection }
+    /// Keyboards a Shift tap reaches. The drag list shows these in bold and underlined.
+    /// Every keyboard until a Shift shuffle range narrows it.
+    var shiftRangeIDs: Set<UUID> { Set(settings.profiles.map(\.id)) }
+    /// Picks a keyboard from the Shift drag list.
+    func selectKeyboard(id: UUID) {
+        guard id != profile.id, let next = settings.profiles.first(where: { $0.id == id }) else { return }
+        edit { select(next) }
+    }
     private func select(_ next: KeyboardProfile) {
         finishActiveComposition()
         remember(next)

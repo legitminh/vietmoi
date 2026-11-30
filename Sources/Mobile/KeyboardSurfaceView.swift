@@ -39,6 +39,14 @@ final class KeyboardSurfaceView: UIInputView {
     private let spaceName = UILabel()
     private var shownProfileID: UUID?
     private var spaceNameFade: DispatchWorkItem?
+    // Keyboard drag selection: hold Shift, pull out of it, and let go on a keyboard.
+    private let dragPicker = KeyboardDragPicker()
+    private let shiftGlow = ShiftGlowView()
+    private var dragReveal = ShiftDragReveal()
+    private var dragHold: DispatchWorkItem?
+    private var dragLink: CADisplayLink?
+    private var dragPoint: CGPoint?
+    private var shiftButton: KeyboardKeyButton? { keyButtonsByCode[56] }
     var showGlobe = false { didSet { if oldValue != showGlobe { setNeedsLayout() } } }
     var preferredHeight: CGFloat {
         let rows = showingSymbols ? 3 : session.rows.count
@@ -56,6 +64,10 @@ final class KeyboardSurfaceView: UIInputView {
         clipsToBounds = false
         keyPopup.isHidden = true
         addSubview(keyPopup)
+        addSubview(shiftGlow)
+        dragPicker.alpha = 0
+        dragPicker.isHidden = true
+        addSubview(dragPicker)
         // Keep the same paper surface as the desktop guide and Android IME.
         backgroundColor = AppTheme.background
         candidateBar.backgroundColor = AppTheme.surface
@@ -179,6 +191,8 @@ final class KeyboardSurfaceView: UIInputView {
         comma.frame = CGRect(x: period.frame.minX - controlWidth - 4, y: footerY, width: controlWidth, height: footerHeight - 6)
         space.frame = CGRect(x: x, y: footerY, width: max(30, (grid ? backspace.frame.minX : comma.frame.minX) - x - 4), height: footerHeight - 6)
         spaceName.frame = space.bounds.insetBy(dx: 6, dy: 0)
+        dragPicker.frame = bounds
+        if let shift = shiftButton { shiftGlow.frame = shift.frame }
     }
     func render() {
         UIView.performWithoutAnimation { renderImmediately() }
@@ -258,6 +272,7 @@ final class KeyboardSurfaceView: UIInputView {
             }
         }
         if let held = trackedTouches.values.first { showPopup(for: held) }
+        if shift.usedWhileHeld && !dragReveal.engaged { endDragSelection() }
         let profile = session.profile
         if shownProfileID != profile.id {
             // The first render is the keyboard appearing; the host announces that with showKeyboardName().
@@ -357,7 +372,7 @@ final class KeyboardSurfaceView: UIInputView {
         super.didMoveToWindow()
         if window == nil {
             clearTouches()
-            stopDeleting(); shift.cancelHold(); symbolState.cancelHold()
+            stopDeleting(); shift.cancelHold(); symbolState.cancelHold(); endDragSelection()
             spaceCursorX = nil; spaceCursorY = nil; spaceCursorRemainder = 0; spaceCursorVerticalRemainder = 0; space.isSelected = false
             render()
         }
@@ -376,12 +391,15 @@ final class KeyboardSurfaceView: UIInputView {
     }
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard bounds.contains(point), isUserInteractionEnabled, !isHidden else { return nil }
+        // While the keyboard list shows, other fingers do nothing.
+        if dragReveal.engaged { return self }
         guard let button = nearestButton(to: point) else { return self }
         // A single touch owner allows the finger to cross visual key borders.
         // Utility keys keep native tracking, long press, and repeat behavior.
         return typingButtons.contains(button) && button !== space ? self : button
     }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard !dragReveal.engaged else { return }
         for touch in touches {
             guard let button = nearestButton(to: touch.location(in: self), typingOnly: true) else { continue }
             trackedTouches[touch] = button
@@ -439,10 +457,13 @@ final class KeyboardSurfaceView: UIInputView {
             guard let self = self else { return }
             let time = ProcessInfo.processInfo.systemUptime
             self.shift.begin(at: time)
+            self.beginDragSelectionHold()
             self.render()
         }, for: .touchDown)
+        button.addTarget(self, action: #selector(shiftDragged(_:with:)), for: [.touchDragInside, .touchDragOutside])
         button.addAction(UIAction { [weak self] _ in
             guard let self = self else { return }
+            if self.finishDragSelection() { return }
             let wasLocked = self.shift.capsLock
             self.shift.end(at: ProcessInfo.processInfo.systemUptime)
             if self.shift.takeModeTap() {
@@ -453,9 +474,87 @@ final class KeyboardSurfaceView: UIInputView {
             self.render()
         }, for: [.touchUpInside, .touchUpOutside])
         button.addAction(UIAction { [weak self] _ in
-            self?.shift.cancelHold(); self?.render()
+            self?.endDragSelection(); self?.shift.cancelHold(); self?.render()
         }, for: .touchCancel)
     }
+    // MARK: Keyboard drag selection
+
+    private var dragSelectionAvailable: Bool {
+        session.keyboardDragSelection && session.keyboards.count > 1 && !showingSymbols
+    }
+    /// A held Shift starts glowing once the hold outlasts a tap.
+    private func beginDragSelectionHold() {
+        endDragSelection()
+        guard dragSelectionAvailable else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self, self.shift.heldSince != nil, !self.shift.usedWhileHeld, let button = self.shiftButton else { return }
+            self.shiftGlow.frame = button.frame
+            self.shiftGlow.start(color: AppTheme.keyColor(button.keyPosition))
+        }
+        dragHold = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + MobileShiftState.holdSeconds, execute: work)
+    }
+    @objc private func shiftDragged(_ button: UIControl, with event: UIEvent) {
+        guard dragSelectionAvailable, shift.heldSince != nil, !shift.usedWhileHeld,
+              let touch = event.touches(for: button)?.first else { return }
+        let point = touch.location(in: self)
+        let frame = button.frame
+        let wasEngaged = dragReveal.engaged
+        let progress = CGFloat(dragReveal.pull(ShiftDragReveal.distance(
+            x: Double(point.x), y: Double(point.y), minX: Double(frame.minX), minY: Double(frame.minY),
+            maxX: Double(frame.maxX), maxY: Double(frame.maxY))))
+        if progress > 0 && !wasEngaged { openDragPicker() }
+        if !shiftGlow.running { shiftGlow.frame = frame; shiftGlow.start(color: AppTheme.keyColor(shiftButton?.keyPosition ?? "Shift")) }
+        shiftGlow.stretch(progress)
+        dragPicker.isHidden = progress <= 0
+        dragPicker.alpha = progress
+        dragPoint = point
+        // Only a fully shown list picks; until then the finger is still pulling.
+        if dragReveal.revealed { dragPicker.track(convert(point, to: dragPicker)) }
+    }
+    private func openDragPicker() {
+        clearTouches()
+        stopDeleting()
+        let inRange = session.shiftRangeIDs
+        let names = session.keyboards.map { keyboard in
+            KeyboardDragPicker.Entry(id: keyboard.id, name: keyboard.languageLabel(among: session.keyboards),
+                                     current: keyboard.id == session.profile.id, inShiftRange: inRange.contains(keyboard.id))
+        }
+        dragPicker.frame = bounds
+        dragPicker.show(names)
+        bringSubviewToFront(dragPicker)
+        if dragLink == nil {
+            let link = CADisplayLink(target: self, selector: #selector(dragTick))
+            link.add(to: .main, forMode: .common)
+            dragLink = link
+        }
+    }
+    @objc private func dragTick() {
+        guard dragReveal.revealed, let point = dragPoint else { return }
+        dragPicker.autoScroll(at: convert(point, to: dragPicker))
+    }
+    /// Ends a Shift touch that opened the list. Returns false when the list never showed (an ordinary Shift release).
+    private func finishDragSelection() -> Bool {
+        let engaged = dragReveal.engaged
+        let choice = dragReveal.revealed ? dragPicker.selection : nil
+        endDragSelection()
+        guard engaged else { return false }
+        // The drag replaces the Shift tap: no keyboard step, no capitals, no Caps Lock.
+        shift.cancelHold()
+        if let id = choice { session.selectKeyboard(id: id) }
+        render()
+        return true
+    }
+    private func endDragSelection() {
+        dragHold?.cancel(); dragHold = nil
+        dragLink?.invalidate(); dragLink = nil
+        dragPoint = nil
+        dragReveal.reset()
+        shiftGlow.stop()
+        dragPicker.alpha = 0
+        dragPicker.isHidden = true
+    }
+
     private func configurePanel(_ button: KeyboardKeyButton, page: MobileSymbolState.Page, title: String, id: String) {
         style(button, id: id)
         button.setTitle(title, for: .normal)

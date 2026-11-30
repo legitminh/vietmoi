@@ -356,7 +356,7 @@ import Foundation
         let reader = MobileSettingsStore(snapshotURL: snapshot, defaults: defaults)
         expect(reader.load() == MobileKeyboardSettings(output: .quocNgu), "Keyboard reads saved choices after the app object exits")
         let snapshotKeys = Set(((try! JSONSerialization.jsonObject(with: Data(contentsOf: snapshot))) as! [String: Any]).keys)
-        expect(snapshotKeys == ["profiles", "activeID", "language", "shiftShuffleRange"], "Snapshot contains only the keyboard list, selection, language and Shift shuffle range")
+        expect(snapshotKeys == ["profiles", "activeID", "language", "shiftShuffleRange", "keyboardDragSelection"], "Snapshot contains only the keyboard list, selection, language, Shift shuffle range and drag selection")
         let reopenedApp = MobileSettingsStore(snapshotURL: snapshot, defaults: defaults)
         try! reopenedApp.save(.standard)
         expect(reader.current == MobileKeyboardSettings(output: .quocNgu), "Typing uses its cached snapshot without polling app settings")
@@ -453,6 +453,31 @@ import Foundation
                "Older snapshots cycle every keyboard")
         windowSettings.shiftShuffleRange = 500
         expect(windowSettings.supported.shiftShuffleRange == 0, "An out-of-range snapshot falls back to every keyboard")
+        // Keyboard drag selection: on by default, kept in the snapshot, and it reaches every keyboard.
+        expect(MobileKeyboardSettings.standard.keyboardDragSelection, "Keyboard drag selection is on by default")
+        var dragOff = MobileKeyboardSettings.standard
+        dragOff.keyboardDragSelection = false
+        expect(try! JSONDecoder().decode(MobileKeyboardSettings.self, from: JSONEncoder().encode(dragOff)).keyboardDragSelection == false,
+               "Turning keyboard drag selection off persists")
+        let olderSnapshot = #"{"profiles":[{"id":"5F1E7C2A-0000-4000-8000-000000000002","name":"English","language":"english","inputType":"qwerty","outputType":"literal","showVirtualKeyboard":true}],"activeID":"5F1E7C2A-0000-4000-8000-000000000002","language":"en"}"#
+        expect((try? JSONDecoder().decode(MobileKeyboardSettings.self, from: Data(olderSnapshot.utf8)))?.keyboardDragSelection == true,
+               "Snapshots saved before the setting existed turn it on")
+        multilingual.selectKeyboard(id: chineseSettings.profiles[2].id)
+        expect(multilingual.keyboardLanguage == .vietnamese && multilingual.keyboards.count == 3, "The drag list picks any keyboard directly")
+        multilingual.selectKeyboard(id: UUID())
+        expect(multilingual.keyboardLanguage == .vietnamese, "An unknown keyboard id changes nothing")
+        var reveal = ShiftDragReveal()
+        expect(reveal.pull(ShiftDragReveal.deadZone) == 0 && !reveal.engaged, "Small movements outside Shift show nothing")
+        let half = reveal.pull(ShiftDragReveal.deadZone + ShiftDragReveal.travel / 2)
+        expect(half > 0 && half <= 0.5 && !reveal.revealed, "The list fades in with resistance")
+        expect(reveal.pull(ShiftDragReveal.deadZone + ShiftDragReveal.travel) == 1 && reveal.revealed, "A full pull shows the list")
+        expect(reveal.pull(0) == 1, "Once shown, the list stays while the finger picks")
+        reveal.reset()
+        expect(!reveal.engaged && !reveal.revealed, "Releasing resets the pull")
+        expect(ShiftDragReveal.distance(x: 5, y: 5, minX: 0, minY: 0, maxX: 10, maxY: 10) == 0
+               && ShiftDragReveal.distance(x: 13, y: 14, minX: 0, minY: 0, maxX: 10, maxY: 10) == 5, "Distance is measured from Shift's edge")
+        expect(ShiftDragReveal.scrollStep(y: 199, height: 200) > 0 && ShiftDragReveal.scrollStep(y: 100, height: 200) == 0
+               && ShiftDragReveal.scrollStep(y: 1, height: 200) < 0, "The list scrolls only near its edges")
         print("Passed \(checks) mobile composition and document lifecycle checks.")
     }
 }
