@@ -40,6 +40,7 @@ check(store.recent.first?.id == chineseID, "Picking a keyboard in settings makes
 store.selectNext(range: 2); check(store.active.id == original.id, "The new pair is the picked keyboard and the one before")
 store.selectNext(range: 2); check(store.active.id == chineseID, "English dropped out of the pair")
 store.applySharedState(store.sharedState())
+check(store.shiftRangeIDs(range: 2) == [chineseID, original.id] && store.shiftRangeIDs(range: 0).count == 3, "The picker sees the same set")
 store.selectNext(range: 1); check(store.active.id == chineseID, "Range 1 never moves")
 store.selectNext(range: 0); check(store.active.id == original.id, "Range 0 cycles every keyboard as before")
 store.remove(chineseID)

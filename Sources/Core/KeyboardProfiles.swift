@@ -47,6 +47,12 @@ final class KeyboardProfiles {
         let recent = (state.recentIDs ?? []).compactMap { id in state.profiles.firstIndex { $0.id == id } }
         select(state.profiles[ShiftShuffle.next(after: index, count: state.profiles.count, recent: recent, range: range)].id)
     }
+    /// The keyboards a Shift tap can reach with this shift shuffle range (0: all), for the keyboard picker.
+    func shiftRangeIDs(range: Int) -> Set<UUID> {
+        let index = state.profiles.firstIndex { $0.id == state.activeID } ?? 0
+        let recent = (state.recentIDs ?? []).compactMap { id in state.profiles.firstIndex { $0.id == id } }
+        return Set(ShiftShuffle.keyboards(current: index, count: state.profiles.count, recent: recent, range: range).map { state.profiles[$0].id })
+    }
     func setLanguage(_ language: KeyboardLanguage, for id: UUID) {
         guard let index = state.profiles.firstIndex(where: { $0.id == id }) else { return }
         state.profiles[index].language = language
