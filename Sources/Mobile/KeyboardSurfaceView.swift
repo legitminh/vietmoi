@@ -35,6 +35,10 @@ final class KeyboardSurfaceView: UIInputView {
     private var spaceCursorY: CGFloat?
     private var spaceCursorRemainder: CGFloat = 0
     private var spaceCursorVerticalRemainder: CGFloat = 0
+    // After a keyboard switch the space bar names the new keyboard, then fades back.
+    private let spaceName = UILabel()
+    private var shownProfileID: UUID?
+    private var spaceNameFade: DispatchWorkItem?
     var showGlobe = false { didSet { if oldValue != showGlobe { setNeedsLayout() } } }
     var preferredHeight: CGFloat {
         let rows = showingSymbols ? 3 : session.rows.count
@@ -83,6 +87,15 @@ final class KeyboardSurfaceView: UIInputView {
         cursorGesture.allowableMovement = 18
         cursorGesture.cancelsTouchesInView = true
         space.addGestureRecognizer(cursorGesture)
+        spaceName.isUserInteractionEnabled = false
+        spaceName.isAccessibilityElement = false
+        spaceName.textAlignment = .center
+        spaceName.font = AppTheme.font(14, weight: .medium)
+        spaceName.adjustsFontSizeToFitWidth = true
+        spaceName.minimumScaleFactor = 0.6
+        spaceName.alpha = 0
+        space.addSubview(spaceName)
+        space.addAction(UIAction { [weak self] _ in self?.hideKeyboardName() }, for: .touchDown)
         configureTyping(comma, title: ",", id: "keyboard.comma") { [weak self] _ in self?.typeFooterMark(",") }
         configureTyping(period, title: ".", id: "keyboard.period") { [weak self] _ in self?.typeFooterMark(".") }
         configureTyping(enter, title: "", id: "keyboard.return") { [weak self] _ in self?.session.newline() }
@@ -165,6 +178,7 @@ final class KeyboardSurfaceView: UIInputView {
         period.frame = CGRect(x: width - margin - controlWidth, y: footerY, width: controlWidth - 2, height: footerHeight - 6)
         comma.frame = CGRect(x: period.frame.minX - controlWidth - 4, y: footerY, width: controlWidth, height: footerHeight - 6)
         space.frame = CGRect(x: x, y: footerY, width: max(30, (grid ? backspace.frame.minX : comma.frame.minX) - x - 4), height: footerHeight - 6)
+        spaceName.frame = space.bounds.insetBy(dx: 6, dy: 0)
     }
     func render() {
         UIView.performWithoutAnimation { renderImmediately() }
@@ -244,8 +258,36 @@ final class KeyboardSurfaceView: UIInputView {
             }
         }
         if let held = trackedTouches.values.first { showPopup(for: held) }
+        let profile = session.profile
+        if shownProfileID != profile.id {
+            // The first render is the keyboard appearing; the host announces that with showKeyboardName().
+            if shownProfileID != nil { showKeyboardName() }
+            shownProfileID = profile.id
+        }
         setNeedsLayout()
         updatePreferredHeight()
+    }
+    /// Shows the active keyboard's name inside the space bar for a moment.
+    func showKeyboardName() {
+        spaceNameFade?.cancel()
+        spaceName.layer.removeAllAnimations()
+        spaceName.text = session.keyboardLabel
+        spaceName.textColor = AppTheme.keyColor(space.keyPosition)
+        spaceName.alpha = 1
+        let fade = DispatchWorkItem { [weak self] in
+            UIView.animate(withDuration: 0.4, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self?.spaceName.alpha = 0
+            }
+        }
+        spaceNameFade = fade
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: fade)
+    }
+    /// Touching the space bar clears the name so the key's pressed fill reads normally.
+    private func hideKeyboardName() {
+        spaceNameFade?.cancel()
+        spaceNameFade = nil
+        spaceName.layer.removeAllAnimations()
+        spaceName.alpha = 0
     }
     private func updatePreferredHeight() {
         if lastPreferredHeight != preferredHeight {
