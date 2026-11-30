@@ -14,6 +14,11 @@ final class KeyboardPreferences {
         get { AppCopy.supportedLanguage(defaults.string(forKey: "interfaceLanguage")) }
         set { defaults.set(AppCopy.supportedLanguage(newValue), forKey: "interfaceLanguage") }
     }
+    /// A double left-Shift tap opens the keyboard picker (see KeyboardPicker). On unless turned off.
+    var shiftPicker: Bool {
+        get { defaults.object(forKey: "shiftPicker.v1") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "shiftPicker.v1") }
+    }
     var shiftTapSeconds: Double {
         guard let number = defaults.object(forKey: shiftTapKey) as? NSNumber else {
             return Self.defaultShiftTapSeconds
