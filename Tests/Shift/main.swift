@@ -28,12 +28,16 @@ for invalid in [-1, 100] {
 }
 defaults.set(1.5, forKey: "shiftShuffleRange.v1")
 expect(preferences.shiftShuffleRange == 0, "A fractional stored range falls back to every keyboard")
-expect(ShiftShuffle.window(count: 3, anchor: 1, range: 2) == [1, 2], "Range 2 from index 1 is 1 and 2")
-expect(ShiftShuffle.window(count: 3, anchor: 2, range: 2) == [2, 0], "A window past the end wraps")
-expect(ShiftShuffle.window(count: 3, anchor: 1, range: 0) == [1, 2, 0] && ShiftShuffle.window(count: 3, anchor: 1, range: 9) == [1, 2, 0],
+expect(ShiftShuffle.keyboards(current: 1, count: 3, recent: [1, 0], range: 2) == [0, 1], "Range 2 is the two most recently used")
+expect(ShiftShuffle.next(after: 1, count: 3, recent: [1, 0], range: 2) == 0 && ShiftShuffle.next(after: 0, count: 3, recent: [0, 1], range: 2) == 1,
+       "Range 2 toggles between them")
+expect(ShiftShuffle.keyboards(current: 2, count: 3, recent: [], range: 2) == [0, 2], "Without history the following keyboards fill in, wrapping")
+expect(ShiftShuffle.keyboards(current: 1, count: 3, recent: [], range: 0) == [0, 1, 2] && ShiftShuffle.keyboards(current: 1, count: 3, recent: [], range: 9) == [0, 1, 2],
        "0 or a range beyond the list is every keyboard")
-expect(ShiftShuffle.next(after: 0, count: 3, anchor: 1, range: 2) == 1, "Outside the window, Shift returns to its start")
-expect(ShiftShuffle.previous(before: 1, count: 3, anchor: 1, range: 2) == 2, "Stepping back wraps within the window")
+expect(ShiftShuffle.next(after: 1, count: 4, recent: [1, 3, 0, 2], range: 3) == 3 && ShiftShuffle.next(after: 3, count: 4, recent: [3, 1, 0, 2], range: 3) == 0,
+       "Range 3 visits its keyboards in list order")
+expect(ShiftShuffle.previous(before: 0, count: 3, recent: [0, 1], range: 2) == 1, "Stepping back stays among them")
+expect(ShiftShuffle.remember("b", in: ["a", "b", "c"]) == ["b", "a", "c"], "Using a keyboard moves it to the front")
 
 var tap = ShiftTapDetector()
 tap.press(at: 0, threshold: 0.2, isolated: true)

@@ -125,10 +125,10 @@ LRESULT CALLBACK procedure(HWND window, UINT event, WPARAM w, LPARAM l) {
         const int id=LOWORD(w), code=HIWORD(w);
         auto &keyboard=settings.keyboards[selected()];
         if (id==List && code==LBN_SELCHANGE) { fill(selected()); return 0; }
-        if (id==List && code==LBN_DBLCLK) { settings.active=keyboard.id; settings.shiftAnchor.clear(); save(); fill(selected()); return 0; }
+        if (id==List && code==LBN_DBLCLK) { settings.active=keyboard.id; save(); fill(selected()); return 0; }
         if (id==AddVietnamese) { add("vi"); return 0; }
         if (id==AddEnglish) { add("en"); return 0; }
-        if (id==Select) { settings.active=keyboard.id; settings.shiftAnchor.clear(); save(); fill(selected()); return 0; }
+        if (id==Select) { settings.active=keyboard.id; save(); fill(selected()); return 0; }
         if (id==Adaptive && code==BN_CLICKED) {
             keyboard.adaptive = SendMessageW(adaptiveBox,BM_GETCHECK,0,0) == BST_CHECKED; save(); fill(selected()); return 0;
         }

@@ -33,11 +33,9 @@ data class KeyboardProfile(val id: String, val name: String, val language: Strin
 }
 
 /** The managed keyboard list, the app's selected keyboard, the interface language and how many
- *  keyboards a Shift tap cycles over from the selected one (0 is all; see [ShiftShuffle]).
- *  `shiftAnchorId` is the keyboard selected in settings when the shared UI's testing ground has
- *  since moved `activeId` with a Shift tap; null is `activeId`. */
+ *  recently used keyboards a Shift tap cycles over (0 is all; see [ShiftShuffle]). */
 data class KeyboardSettings(val profiles: List<KeyboardProfile>, val activeId: String, val language: String,
-                            val shiftShuffleRange: Int = ShiftShuffle.DEFAULT_RANGE, val shiftAnchorId: String? = null) {
+                            val shiftShuffleRange: Int = ShiftShuffle.DEFAULT_RANGE) {
     /** A single-keyboard setup lists that keyboard and English, which the old Shift tap reached. */
     constructor(input: Int = 0, output: Int = 0, language: String = "vi") : this(listOf(
         KeyboardProfile(VIETNAMESE_ID, "Default keyboard", "vi", input, output),
@@ -45,16 +43,16 @@ data class KeyboardSettings(val profiles: List<KeyboardProfile>, val activeId: S
     val active: KeyboardProfile get() = profiles.firstOrNull { it.id == activeId } ?: profiles.first()
     val input: Int get() = active.input
     val output: Int get() = active.output
-    private val anchor: Int get() = profiles.indexOfFirst { it.id == (shiftAnchorId ?: activeId) }
-        .takeIf { it >= 0 } ?: profiles.indexOfFirst { it.id == activeId }.coerceAtLeast(0)
-    fun next(after: String): KeyboardProfile =
-        profiles[ShiftShuffle.next(profiles.indexOfFirst { it.id == after }, profiles.size, anchor, shiftShuffleRange)]
-    fun previous(before: String): KeyboardProfile =
-        profiles[ShiftShuffle.previous(profiles.indexOfFirst { it.id == before }.coerceAtLeast(0), profiles.size, anchor, shiftShuffleRange)]
+    /** `recent`: keyboard ids most recently used first. */
+    fun next(after: String, recent: List<String> = emptyList()): KeyboardProfile =
+        profiles[ShiftShuffle.next(profiles.indexOfFirst { it.id == after }.coerceAtLeast(0), profiles.size, indices(recent), shiftShuffleRange)]
+    fun previous(before: String, recent: List<String> = emptyList()): KeyboardProfile =
+        profiles[ShiftShuffle.previous(profiles.indexOfFirst { it.id == before }.coerceAtLeast(0), profiles.size, indices(recent), shiftShuffleRange)]
+    private fun indices(recent: List<String>) = recent.map { id -> profiles.indexOfFirst { it.id == id } }.filter { it >= 0 }
     /** The shared settings UI's schema. */
     fun toJson(): JSONObject = JSONObject().put("version", 2).put("profiles", JSONArray(profiles.map { it.toJson() }))
         .put("activeID", activeId).put("interfaceLanguage", language).put("shiftTapSeconds", 0.2)
-        .put("shiftShuffleRange", shiftShuffleRange).put("shiftAnchorID", shiftAnchorId ?: activeId)
+        .put("shiftShuffleRange", shiftShuffleRange)
     companion object {
         const val VIETNAMESE_ID = "5F1E7C2A-0000-4000-8000-000000000001"
         const val ENGLISH_ID = "5F1E7C2A-0000-4000-8000-000000000002"
@@ -68,35 +66,43 @@ data class KeyboardSettings(val profiles: List<KeyboardProfile>, val activeId: S
             val profiles = (0 until list.length()).map { KeyboardProfile.fromJson(list.getJSONObject(it)) }
             val active = data.optString("activeID").takeIf { id -> profiles.any { it.id == id } } ?: profiles.first().id
             val range = data.optInt("shiftShuffleRange", ShiftShuffle.DEFAULT_RANGE)
-            val anchor = data.optString("shiftAnchorID").takeIf { id -> profiles.any { it.id == id } }
-            return KeyboardSettings(profiles, active, language, if (ShiftShuffle.isValid(range)) range else ShiftShuffle.DEFAULT_RANGE,
-                anchor?.takeIf { it != active })
+            return KeyboardSettings(profiles, active, language, if (ShiftShuffle.isValid(range)) range else ShiftShuffle.DEFAULT_RANGE)
         }
     }
 }
 
-/** Which keyboards a Shift tap cycles over: `range` keyboards of the list, starting at the one
- *  selected in the app (the anchor) and wrapping past the end. Shift taps move within it without
- *  moving the anchor. 0, or a range covering the whole list, cycles over every keyboard.
+/** Which keyboards a Shift tap cycles over. With a range N, the N most recently used keyboards
+ *  (the current one always among them), visited in list order; Shift taps move among them without
+ *  changing which ones they are. While fewer than N have been used, the keyboards after the current
+ *  one fill in. 0, or a range covering the list, is every keyboard.
  *  Mirrors ShiftShuffle in Sources/Core/KeyboardProfile.swift. */
 object ShiftShuffle {
     const val DEFAULT_RANGE = 0
     const val MAXIMUM_RANGE = 99
     fun isValid(range: Int): Boolean = range in 0..MAXIMUM_RANGE
-    fun window(count: Int, anchor: Int, range: Int): List<Int> {
+    /** List indices a Shift tap cycles over, in list order. `recent` is most recent first. */
+    fun keyboards(current: Int, count: Int, recent: List<Int>, range: Int): List<Int> {
         if (count <= 0) return emptyList()
-        val start = anchor.coerceIn(0, count - 1)
-        val size = if (range <= 0) count else minOf(range, count)
-        return (0 until size).map { (start + it) % count }
+        if (range <= 0 || range >= count) return (0 until count).toList()
+        val start = current.coerceIn(0, count - 1)
+        val chosen = mutableListOf<Int>()
+        for (index in listOf(start) + recent + (1 until count).map { (start + it) % count }) {
+            if (index in 0 until count && index !in chosen) chosen.add(index)
+            if (chosen.size == range) break
+        }
+        return chosen.sorted()
     }
-    fun next(current: Int, count: Int, anchor: Int, range: Int): Int = step(current, count, anchor, range, 1)
-    fun previous(current: Int, count: Int, anchor: Int, range: Int): Int = step(current, count, anchor, range, -1)
-    private fun step(current: Int, count: Int, anchor: Int, range: Int, offset: Int): Int {
-        val list = window(count, anchor, range)
-        val position = list.indexOf(current)
-        if (position < 0) return list.firstOrNull() ?: 0
+    fun next(current: Int, count: Int, recent: List<Int>, range: Int): Int = step(current, count, recent, range, 1)
+    fun previous(current: Int, count: Int, recent: List<Int>, range: Int): Int = step(current, count, recent, range, -1)
+    private fun step(current: Int, count: Int, recent: List<Int>, range: Int, offset: Int): Int {
+        val list = keyboards(current, count, recent, range)
+        if (list.isEmpty()) return 0
+        val position = list.indexOf(current.coerceIn(0, count - 1))
+        if (position < 0) return list.first()
         return list[(position + offset).mod(list.size)]
     }
+    /** The use history after `id` was used: most recent first, no repeats, bounded. */
+    fun remember(id: String, recent: List<String>): List<String> = listOf(id) + recent.filter { it != id }.take(MAXIMUM_RANGE)
 }
 
 /** App writes; the separate IME process reads only at editor activation. */

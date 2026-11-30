@@ -26,32 +26,38 @@ struct Settings {
     int input = 0; int output = 0; std::string language = "vi";
     std::vector<Keyboard> keyboards; std::string active;
     std::string shiftTapSeconds; // kept for the shared UI; the engines use their own default
-    int shiftShuffleRange = 0; // keyboards a Shift tap cycles over from the anchor; 0 is all (shiftWindow)
-    // The keyboard selected in settings, where the Shift window starts, once the shared
-    // UI's testing ground has moved `active` with a Shift tap; empty is `active`.
-    std::string shiftAnchor;
+    int shiftShuffleRange = 0; // recently used keyboards a Shift tap cycles over; 0 is all (shiftKeyboards)
 };
 inline bool operator==(const Settings &a, const Settings &b) {
     return a.input == b.input && a.output == b.output && a.language == b.language && a.keyboards == b.keyboards && a.active == b.active &&
-           a.shiftShuffleRange == b.shiftShuffleRange && a.shiftAnchor == b.shiftAnchor;
+           a.shiftShuffleRange == b.shiftShuffleRange;
 }
-// Which keyboards a Shift tap cycles over: `range` of the list, starting at the one
-// selected in settings (the anchor) and wrapping past the end. 0, or a range covering
-// the whole list, is every keyboard. Mirrors ShiftShuffle in Sources/Core/KeyboardProfile.swift.
+// Which keyboards a Shift tap cycles over. With a range N, the N most recently used
+// keyboards (the current one always among them), visited in list order; Shift taps move
+// among them without changing which ones they are. While fewer than N have been used,
+// the keyboards after the current one fill in. 0, or a range covering the list, is every
+// keyboard. `recent` is most recent first. Mirrors ShiftShuffle in Sources/Core/KeyboardProfile.swift.
 constexpr int maximumShiftShuffleRange = 99;
-inline std::vector<size_t> shiftWindow(size_t count, size_t anchor, int range) {
+inline std::vector<size_t> shiftKeyboards(size_t current, size_t count, const std::vector<size_t> &recent, int range) {
     std::vector<size_t> result;
     if (count == 0) return result;
-    const size_t start = std::min(anchor, count - 1);
-    const size_t size = range <= 0 ? count : std::min(static_cast<size_t>(range), count);
-    for (size_t offset = 0; offset < size; ++offset) result.push_back((start + offset) % count);
+    if (range <= 0 || static_cast<size_t>(range) >= count) { for (size_t index = 0; index < count; ++index) result.push_back(index); return result; }
+    const size_t start = std::min(current, count - 1);
+    std::vector<size_t> candidates{start};
+    candidates.insert(candidates.end(), recent.begin(), recent.end());
+    for (size_t offset = 1; offset < count; ++offset) candidates.push_back((start + offset) % count);
+    for (auto index : candidates) {
+        if (index < count && std::find(result.begin(), result.end(), index) == result.end()) result.push_back(index);
+        if (result.size() == static_cast<size_t>(range)) break;
+    }
+    std::sort(result.begin(), result.end());
     return result;
 }
-/// The keyboard a Shift tap moves to; outside the window, the anchor.
-inline size_t shiftNext(size_t current, size_t count, size_t anchor, int range) {
-    const auto list = shiftWindow(count, anchor, range);
+/// The keyboard a Shift tap moves to.
+inline size_t shiftNext(size_t current, size_t count, const std::vector<size_t> &recent, int range) {
+    const auto list = shiftKeyboards(current, count, recent, range);
     if (list.empty()) return 0;
-    const auto position = std::find(list.begin(), list.end(), current);
+    const auto position = std::find(list.begin(), list.end(), std::min(current, count - 1));
     if (position == list.end()) return list.front();
     return list[(static_cast<size_t>(position - list.begin()) + 1) % list.size()];
 }
@@ -82,6 +88,12 @@ struct Document {
 class Session {
     Core &core_; Document &document_; sv_engine_t engine_{}; Settings settings_;
     std::vector<Keyboard> keyboards_; size_t index_ = 0; std::string seenActive_;
+    std::vector<std::string> used_; // keyboard ids most recently used first, for the shift shuffle range
+    void remember(const std::string &id) {
+        used_.erase(std::remove(used_.begin(), used_.end(), id), used_.end());
+        used_.insert(used_.begin(), id);
+        if (used_.size() > static_cast<size_t>(maximumShiftShuffleRange) + 1) used_.pop_back();
+    }
     std::string recent_; std::set<uint16_t> held_;
     std::string tail_; // the automatic block before the caret, for adaptive punctuation
     bool apply(int effect) {
@@ -134,6 +146,7 @@ public:
         if (index_ == keyboards_.size()) index_ = find(keyboards_, settings.active);
         if (index_ == keyboards_.size()) index_ = 0;
         engine_ = make(keyboards_[index_]);
+        remember(keyboards_[index_].id);
         if (!engine_) throw std::runtime_error("Invalid Sieuviet output mode");
     }
     ~Session() { core_.destroy(engine_); }
@@ -166,6 +179,7 @@ public:
             core_.destroy(engine_); engine_ = replacement;
         }
         settings_ = settings; keyboards_ = std::move(list); index_ = index; seenActive_ = settings.active;
+        remember(keyboards_[index_].id);
         recent_.clear(); tail_.clear(); held_.clear(); return true;
     }
     /// Finish the word in progress and move to another keyboard of the list.
@@ -177,13 +191,12 @@ public:
             if (!replacement) return false;
             core_.destroy(engine_); engine_ = replacement;
         }
-        index_ = index; return true;
+        index_ = index; remember(keyboards_[index_].id); return true;
     }
     bool next() {
-        auto anchor = find(keyboards_, settings_.shiftAnchor.empty() ? settings_.active : settings_.shiftAnchor);
-        if (anchor == keyboards_.size()) anchor = find(keyboards_, settings_.active);
-        if (anchor == keyboards_.size()) anchor = index_;
-        return select(shiftNext(index_, keyboards_.size(), anchor, settings_.shiftShuffleRange));
+        std::vector<size_t> recent;
+        for (const auto &id : used_) if (auto index = find(keyboards_, id); index < keyboards_.size()) recent.push_back(index);
+        return select(shiftNext(index_, keyboards_.size(), recent, settings_.shiftShuffleRange));
     }
     void invalidate() { core_.dispatch(engine_, SV_CANCEL, 0); recent_.clear(); tail_.clear(); held_.clear(); }
     void finish() { if (pending()) apply(core_.dispatch(engine_, SV_FINISH, 0)); }
