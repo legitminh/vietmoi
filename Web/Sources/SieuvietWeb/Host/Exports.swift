@@ -236,7 +236,7 @@ func svKey(_ length: Int32, _ flags: Int32) -> Int32 {
                 if let digit = digit, !shift, chinese, session.pending, session.suggestions.indices.contains(digit - 1) {
                     // Number keys choose a Chinese candidate, as on the Mac.
                     session.selectSuggestion(at: digit - 1)
-                } else if routable && !session.ascii && !(chinese && !position.allSatisfy({ $0.isLetter || $0 == ";" })),
+                } else if routable && !session.ascii && !(chinese && !position.allSatisfy({ $0.isLetter || $0 == ";" || $0 == "'" })),
                           let key = key(position) {
                     // Held keys repeat only as plain text; a modal round must not repeat.
                     if !repeating { session.press(key, letterCase: caps ? .capsLock : shift ? .shifted : .lowercase) }

@@ -117,7 +117,7 @@ Chi tiết kỹ thuật, kiến trúc, ánh xạ tùy chỉnh và lệnh kiểm 
 
 ## Bàn phím đa ngôn ngữ và thao tác chạm (0.15.0)
 
-Chọn **Ngôn ngữ bàn phím** trước, rồi chọn chế độ nhập và cách viết tương ứng. Có tiếng Anh (QWERTY), tiếng Việt (siêu việt hoặc quốc ngữ) và tiếng Trung (Microsoft Shuangpin → chữ Hán giản thể). Nhấn nhanh Shift trái để đổi bàn phím. Cả ứng dụng lẫn chế độ nhập/xuất tùy chỉnh đều mang tên **siêu việt**.
+Chọn **Ngôn ngữ bàn phím** trước, rồi chọn chế độ nhập và cách viết tương ứng. Có tiếng Anh (QWERTY), tiếng Việt (siêu việt hoặc quốc ngữ) và tiếng Trung (pinyin chuẩn trên bố cục tiếng Anh, ví dụ `zhongguo` → 中国, hoặc Microsoft Shuangpin → chữ Hán giản thể). Nhấn nhanh Shift trái để đổi bàn phím. Cả ứng dụng lẫn chế độ nhập/xuất tùy chỉnh đều mang tên **siêu việt**.
 
 Mỗi bàn phím lưu riêng lựa chọn **Gợi ý hoàn tất**. Gợi ý chạy nền, không chặn việc gõ và bỏ kết quả đã lỗi thời. Tắt hoàn tất tiếng Trung vẫn giữ danh sách chữ Hán để chuyển đổi; ví dụ `nihk` + dấu cách → 你好. Bàn phím ảo Shuangpin trên Mac có tùy chọn hiện/ẩn riêng.
 

@@ -804,7 +804,7 @@ let languageDefaults = UserDefaults(suiteName: languageSuite)!
 defer { languageDefaults.removePersistentDomain(forName: languageSuite) }
 let languageProfiles = KeyboardProfiles(defaults: languageDefaults)
 // The default list is [Vietnamese, English]; add Chinese as the third keyboard.
-languageProfiles.update(languageProfiles.add(), language: .chinese)
+languageProfiles.update(languageProfiles.add(), language: .chinese, input: .microsoftShuangpin)
 languageProfiles.select(languageProfiles.profiles[1].id)
 let multilingual = InputSession(showGuide: false, profileProvider: { languageProfiles.active }, keyIsDown: { _ in false },
     switchKeyboard: { languageProfiles.selectNext() }, chineseDictionary: dictionary,
@@ -861,6 +861,15 @@ multilingualLetters("nihk")
 expect(multilingual.command(NSSelectorFromString("insertSpace:"), client: document) && document.text == "hello hel你好", "Chinese responder Space converts without completion")
 multilingualLetters("vsgo")
 expect(multilingualKey(18, "1") && document.text == "hello hel你好中国", "Chinese number selection commits a candidate")
+languageProfiles.update(languageProfiles.active.id, input: .pinyin)
+multilingualLetters("nihao")
+expect(multilingualKey(49, " ") && document.text == "hello hel你好中国你好", "Standard pinyin Space converts the typed syllables")
+multilingualLetters("woaini")
+expect(multilingualKey(18, "1") && document.text.hasPrefix("hello hel你好中国你好我爱你"), "Standard pinyin number selection commits a phrase")
+multilingualLetters("hao")
+expect(multilingualKey(36) && document.text == "hello hel你好中国你好我爱你hao", "Standard pinyin Return types the letters")
+languageProfiles.update(languageProfiles.active.id, input: .microsoftShuangpin)
+resetDocument("hello hel你好中国")
 _ = multilingualKey(56, type: .flagsChanged, flags: .shift)
 _ = multilingualKey(56, type: .flagsChanged)
 expect(languageProfiles.active.language == .vietnamese, "Saved keyboard cycling wraps Chinese to the first keyboard")

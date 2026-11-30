@@ -69,4 +69,52 @@ expect(guarded.candidates.isEmpty, "Stale Chinese prediction cannot replace a ne
 guarded.completionsEnabled = false
 guarded.applyCompletions(predicted, for: "n")
 expect(guarded.candidates.isEmpty, "Disabled completion ignores background results")
-print("Passed \(checks) Shuangpin mapping, dictionary, composition, and candidate checks.")
+
+// Standard pinyin: the English layout's letters spell whole syllables.
+func parsed(_ text: String) -> [String] { FullPinyin.parse(text).map { $0.syllables + ($0.partial.isEmpty ? [] : [$0.partial + "…"]) } ?? [] }
+expect(parsed("zhongguo") == ["zhong", "guo"], "Pinyin splits syllables")
+expect(parsed("xian") == ["xian"] && parsed("xi'an") == ["xi", "an"], "Longest syllable first; an apostrophe separates")
+expect(parsed("fangan") == ["fang", "an"], "Splitting backs off to make every syllable real")
+expect(parsed("nihaom") == ["ni", "hao", "m…"], "An unfinished last syllable is kept")
+expect(parsed("lve") == ["lue"], "lve is typed for lüe")
+expect(FullPinyin.parse("qz'x") == nil, "Impossible spellings do not parse")
+expect(FullPinyin.spell("zhongguo") == "zhong'guo" && FullPinyin.spell("xi'an") == "xi'an", "Marked text separates syllables")
+var pinyin = ShuangpinEngine(dictionary: dictionary, scheme: .pinyin)
+func typePinyin(_ keys: String) { for key in keys { _ = pinyin.append(String(key)) } }
+for (keys, text) in [("nihao", "你好"), ("zhongguo", "中国"), ("shijie", "世界"), ("weiruan", "微软"), ("xi'an", "西安")] {
+    typePinyin(keys)
+    expect(pinyin.candidates.first?.text == text || pinyin.candidates.prefix(3).contains { $0.text == text }, "Pinyin lookup: \(keys) → \(text), got \(pinyin.candidates.prefix(3).map(\.text))")
+    _ = pinyin.cancel()
+}
+typePinyin("zhongg")
+expect(pinyin.candidates.first?.text == "中国", "An unfinished syllable is completed by the likeliest phrase: \(pinyin.candidates.prefix(3).map(\.text))")
+_ = pinyin.cancel()
+typePinyin("n")
+expect(!pinyin.candidates.isEmpty, "An initial alone offers characters")
+_ = pinyin.cancel()
+expect(pinyin.keyLabel("q") == "q" && pinyin.keyLabel(";") == nil, "Pinyin keys show their own letters")
+expect(pinyin.append("'") == .none && pinyin.append(";") == .none, "Apostrophe and semicolon do not start pinyin")
+typePinyin("woaizhongguoren")
+expect(pinyin.candidates.first.map { $0.text.count == 5 } == true, "A sentence joins known phrases: \(pinyin.candidates.first?.text ?? "nil")")
+let single = pinyin.candidates.firstIndex { $0.text == "我" }
+expect(single != nil, "Candidates for the first syllables follow the whole sentence")
+pinyin.moveSelection(single!)
+expect(pinyin.choose() == .commit("我") && pinyin.code == "aizhongguoren", "Choosing the first syllables leaves the rest pending")
+expect(pinyin.preview == "ai'zhong'guo'ren", "The rest is marked again")
+expect(pinyin.commitReturn() == .commit("aizhongguoren") && !pinyin.isPending, "Return types the letters themselves")
+typePinyin("xi'an")
+let xi = pinyin.candidates.firstIndex { $0.text == "西" }!
+pinyin.moveSelection(xi)
+expect(pinyin.choose() == .commit("西") && pinyin.code == "an", "The apostrophe goes with the converted syllable")
+_ = pinyin.cancel()
+typePinyin("nihao")
+expect(pinyin.finish() == .commit("你好"), "Punctuation commits a candidate for everything typed")
+typePinyin("nih")
+pinyin.completionsEnabled = true
+let completions = pinyin.completionLookup()()
+expect(completions.contains { $0.text == "你好" }, "Pinyin completion finishes a partially typed phrase")
+pinyin.applyCompletions(completions, for: "nih")
+expect(pinyin.candidates.contains { $0.text == "你好" }, "Completions are offered")
+pinyin.scheme = .microsoftShuangpin
+expect(!pinyin.isPending, "Switching scheme clears the composition")
+print("Passed \(checks) Shuangpin and pinyin mapping, dictionary, composition, and candidate checks.")

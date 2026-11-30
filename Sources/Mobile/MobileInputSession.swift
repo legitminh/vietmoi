@@ -115,6 +115,7 @@ extension MobileTextDocument {
         settings = initial
         profile = Self.resolve(initial, defaults: defaults)
         engine = Self.engine(for: profile)
+        chinese.scheme = profile.chineseScheme
         chinese.completionsEnabled = profile.language == .chinese && profile.suggestionsEnabled
         remember(profile)
     }
@@ -150,6 +151,7 @@ extension MobileTextDocument {
         guard next != profile || engine.ascii != next.isLiteral else { return }
         profile = next
         engine = Self.engine(for: next)
+        if chinese.scheme != next.chineseScheme { apply(chinese.cancel()); chinese.scheme = next.chineseScheme }
         chinese.completionsEnabled = next.language == .chinese && next.suggestionsEnabled
         invalidateSuggestions()
         recentCommit = nil; adaptiveTail = nil
@@ -207,6 +209,7 @@ extension MobileTextDocument {
         defaults.set(next.id.uuidString, forKey: Self.activeKey)
         profile = next
         engine = Self.engine(for: next)
+        if chinese.scheme != next.chineseScheme { apply(chinese.cancel()); chinese.scheme = next.chineseScheme }
         chinese.completionsEnabled = next.language == .chinese && next.suggestionsEnabled
         invalidateSuggestions()
         recentCommit = nil; adaptiveTail = nil
@@ -237,8 +240,15 @@ extension MobileTextDocument {
                 return
             }
             if keyboardLanguage == .chinese {
-                if !chinese.isPending { begin() }
-                apply(chinese.append(key.label.lowercased()))
+                let label = key.label.lowercased()
+                if chinese.accepts(label) {
+                    if !chinese.isPending { begin() }
+                    apply(chinese.append(label))
+                } else if chinese.scheme == .pinyin, label.count == 1 {
+                    // Standard pinyin types other keys as themselves, like the English keyboard.
+                    finishActiveComposition()
+                    insertLiteral(letterCase.apply(key.label))
+                }
             } else if engine.ascii {
                 insertLiteral(letterCase.apply(key.label))
             } else if input == .grid4x8, let index = GridKey.index(keyCode: key.keyCode) {
@@ -274,7 +284,7 @@ extension MobileTextDocument {
     func space() {
         edit {
             if keyboardLanguage == .chinese {
-                if chinese.isPending { apply(chinese.choose()) }
+                if chinese.isPending { applyChinese(chinese.choose()) }
                 else { insertLiteral(" ") }
                 return
             }
@@ -287,7 +297,7 @@ extension MobileTextDocument {
     }
     func selectSuggestion(at index: Int) {
         edit {
-            if keyboardLanguage == .chinese { apply(chinese.choose(index + 1)); return }
+            if keyboardLanguage == .chinese { applyChinese(chinese.choose(index + 1)); return }
             let values = suggestions
             guard values.indices.contains(index) else { return }
             acceptSuggestion(values[index])
@@ -314,6 +324,8 @@ extension MobileTextDocument {
     }
     func literal(_ text: String) {
         guard CompositionText.isSafe(text) else { return }
+        // Standard pinyin takes an apostrophe between syllables (xi'an).
+        if keyboardLanguage == .chinese, text == "'", chinese.accepts(text) { edit { apply(chinese.append(text)) }; return }
         edit {
             finishActiveComposition()
             // Adaptive punctuation: "mệt quá " + "!" → "mệt quá! ", only over verified text of our own.
@@ -330,7 +342,11 @@ extension MobileTextDocument {
     /// What the letter layer's comma or period key types for the active keyboard (，。 for Chinese).
     func letterMark(_ text: String) -> String { LetterLayerPunctuation.mark(text, language: keyboardLanguage) }
     func newline() {
-        edit { finishActiveComposition(); insertLiteral("\n") }
+        edit {
+            // Standard pinyin's Return types the letters themselves, as other pinyin keyboards do.
+            if keyboardLanguage == .chinese, chinese.scheme == .pinyin, chinese.isPending { apply(chinese.commitReturn()); return }
+            finishActiveComposition(); insertLiteral("\n")
+        }
     }
     func finish() { edit { finishActiveComposition() } }
     func cancel() { edit { apply(engine.cancel()); apply(chinese.cancel()); invalidateSuggestions() } }
@@ -342,7 +358,7 @@ extension MobileTextDocument {
         onChange?()
     }
     private func finishActiveComposition() {
-        if keyboardLanguage == .chinese { apply(chinese.choose(literal: chinese.selected == nil)) }
+        if keyboardLanguage == .chinese { apply(chinese.finish()) }
         else { apply(engine.finishPartial()) }
     }
     private func invalidateSuggestions() {
@@ -356,8 +372,7 @@ extension MobileTextDocument {
             let code = chinese.code
             guard chinesePredictionKey != code else { return }
             chineseRequest?.cancel(); chinesePredictionKey = code
-            let dictionary = chinese.dictionary
-            chineseRequest = CompletionScheduler.submit({ dictionary.candidates(for: code, completing: true) }, receive: whenAlive { (self: MobileInputSession, values: [ShuangpinCandidate]) in
+            chineseRequest = CompletionScheduler.submit(chinese.completionLookup(), receive: whenAlive { (self: MobileInputSession, values: [ShuangpinCandidate]) in
                 guard self.chinesePredictionKey == code, self.keyboardLanguage == .chinese else { return }
                 self.chinese.applyCompletions(values, for: code)
                 self.onChange?()
@@ -448,6 +463,15 @@ extension MobileTextDocument {
         originalSelection = ""
         origin = nil
         self.expected = Position(document)
+    }
+    /// Standard pinyin can convert only the first syllables: the rest is marked again.
+    private func applyChinese(_ effect: EngineEffect) {
+        apply(effect)
+        guard case .commit = effect, chinese.isPending else { return }
+        componentCases.removeAll(); compositionParts.removeAll()
+        origin = expected ?? Position(document)
+        originalSelection = ""
+        apply(.marked(chinese.preview))
     }
     private func begin() {
         componentCases.removeAll(); compositionParts.removeAll()

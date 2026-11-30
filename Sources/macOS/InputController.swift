@@ -133,6 +133,7 @@ final class InputSession {
         currentProfile = profileProvider()
         engine = KeyboardEngine(outputType: currentProfile!.outputType, ascii: currentProfile!.language == .english, inputMode: currentProfile!.inputMode)
         _ = chinese.cancel()
+        chinese.scheme = currentProfile!.chineseScheme
         chinese.completionsEnabled = currentProfile?.suggestionsEnabled == true
         history.removeAll()
         origin = nil
@@ -369,6 +370,23 @@ final class InputSession {
         if pending || marked { apply(.cancel, sender: sender) }
     }
 
+    /// Applies a Chinese choice. Standard pinyin can convert only the first syllables; the
+    /// rest stays pending and is marked again as a new composition.
+    private func applyChinese(_ effect: EngineEffect, client: IMKTextInput) {
+        let start = origin?.location
+        apply(effect, sender: client)
+        guard case .commit(let text) = effect, chinese.isPending else { return }
+        // The client may not report the caret after the insertion yet; it follows the committed text.
+        if let start = start, start != NSNotFound {
+            origin = NSRange(location: start + text.utf16.count, length: 0)
+            expectedSelection = origin
+            originalSelection = ""
+        } else {
+            beginComposition(client)
+        }
+        apply(.marked(chinese.preview), sender: client)
+    }
+
     private func handleChinese(_ event: NSEvent, client: IMKTextInput) -> Bool {
         let key = event.keyCode
         if key == 53 {
@@ -392,20 +410,18 @@ final class InputSession {
             }
             if let digit = ASCIIKeyboardLayout.keys.first(where: { $0.keyCode == key })?.label,
                let number = Int(digit), (1...9).contains(number) {
-                apply(chinese.choose(number), sender: client)
+                applyChinese(chinese.choose(number), client: client)
                 refresh(client)
                 return true
             }
             if key == 49 || key == 36 || key == 76 {
-                // Return explicitly preserves raw input when no candidate exists.
-                apply(chinese.choose(literal: (key == 36 || key == 76) && chinese.selected == nil), sender: client)
+                // Return keeps the raw input: double pinyin when no candidate exists, standard pinyin always.
+                applyChinese(key == 49 ? chinese.choose() : chinese.commitReturn(), client: client)
                 refresh(client)
                 return true
             }
         }
-        if let label = ASCIIKeyboardLayout.keys.first(where: { $0.keyCode == key })?.label,
-           label.count == 1, "abcdefghijklmnopqrstuvwxyz;".contains(label),
-           label != ";" || chinese.code.count % 2 == 1 {
+        if let label = ASCIIKeyboardLayout.keys.first(where: { $0.keyCode == key })?.label, chinese.accepts(label) {
             if event.isARepeat { return true }
             let pending = chinese.isPending
             let effect = chinese.append(label)
@@ -420,7 +436,7 @@ final class InputSession {
         }
         // Punctuation commits the current candidate and then reaches the host.
         if chinese.isPending {
-            apply(chinese.choose(literal: chinese.selected == nil), sender: client)
+            apply(chinese.finish(), sender: client)
         }
         history.removeAll()
         refresh(client)
@@ -542,8 +558,7 @@ final class InputSession {
         guard chinesePredictionKey != key else { return }
         chineseRequest?.cancel()
         chinesePredictionKey = key
-        let dictionary = chinese.dictionary
-        chineseRequest = CompletionScheduler.submit({ dictionary.candidates(for: code, completing: true) }, receive: { [weak self] values in
+        chineseRequest = CompletionScheduler.submit(chinese.completionLookup(), receive: { [weak self] values in
             guard let self = self, self.chinesePredictionKey == key else { return }
             self.chinese.applyCompletions(values, for: code)
             self.refresh(sender)
@@ -585,10 +600,10 @@ final class InputSession {
             apply(chinese.backspace(), sender: client)
         case .space:
             guard chinese.isPending else { return false }
-            apply(chinese.choose(), sender: client)
+            applyChinese(chinese.choose(), client: client)
         case .newline, .lineBreak:
             guard chinese.isPending else { return false }
-            apply(chinese.choose(literal: chinese.selected == nil), sender: client)
+            applyChinese(chinese.commitReturn(), client: client)
         case .up, .down:
             guard chinese.isPending else { return false }
             chinese.moveSelection(command == .up ? -1 : 1)
@@ -791,6 +806,7 @@ final class InputSession {
         cancelComposition(sender)
         shiftTap.interrupt()
         engine = KeyboardEngine(outputType: profile.outputType, ascii: profile.language == .english, inputMode: profile.inputMode)
+        chinese.scheme = profile.chineseScheme
         chinese.completionsEnabled = profile.suggestionsEnabled
         history.removeAll()
         currentProfile = profile
@@ -1032,7 +1048,7 @@ final class InputSession {
             KeyboardPanel.shared.show(chinese: chinese, caret: rect.height > 0 ? rect : nil,
                                       showKeyboard: currentProfile?.showVirtualKeyboard ?? true, onChoose: { [weak self] index in
                                           guard let self = self, let client = sender as? IMKTextInput else { return }
-                                          self.apply(self.chinese.choose(index + 1), sender: client)
+                                          self.applyChinese(self.chinese.choose(index + 1), client: client)
                                           self.refresh(client)
                                       })
             return

@@ -126,6 +126,124 @@ enum MicrosoftShuangpin {
     }
 }
 
+/// How a Chinese keyboard is typed: standard (full) pinyin on the English layout, or
+/// Microsoft double pinyin, two keys a syllable.
+enum ChineseScheme: Equatable {
+    case pinyin, microsoftShuangpin
+}
+
+/// Standard pinyin: letters spell each syllable as written (ü typed v), and an apostrophe
+/// may separate syllables (xi'an). The letters are split into syllables, longest first,
+/// and looked up through the double-pinyin codes the dictionary is indexed by.
+enum FullPinyin {
+    /// Typed spellings beyond the dictionary's own (lve for lüe).
+    private static let aliases: [String: String] = ["lve": "lue", "nve": "nue"]
+    static let syllables: Set<String> = Set(MicrosoftShuangpin.syllables)
+    /// Every beginning of a syllable, for the unfinished one at the end.
+    static let prefixes: Set<String> = {
+        var result = Set<String>()
+        for syllable in MicrosoftShuangpin.syllables + Array(aliases.keys) {
+            for length in 1...syllable.count { result.insert(String(syllable.prefix(length))) }
+        }
+        return result
+    }()
+    /// Initials alone, with the key that starts their double-pinyin code.
+    private static let initialKeys: [String: String] = [
+        "b":"b", "p":"p", "m":"m", "f":"f", "d":"d", "t":"t", "n":"n", "l":"l", "g":"g", "k":"k", "h":"h",
+        "j":"j", "q":"q", "x":"x", "zh":"v", "ch":"i", "sh":"u", "r":"r", "z":"z", "c":"c", "s":"s", "y":"y", "w":"w"
+    ]
+
+    /// Typed letters as syllables: complete ones, then the unfinished last one (empty when none).
+    /// `ends` gives where each syllable, and the unfinished one, ends in the typed text.
+    struct Parse: Equatable {
+        var syllables: [String] = []
+        var partial = ""
+        var ends: [Int] = []
+        var count: Int { syllables.count + (partial.isEmpty ? 0 : 1) }
+    }
+
+    static func parse(_ input: String) -> Parse? {
+        let letters = Array(input)
+        var result = Parse()
+        var start = 0
+        while start < letters.count {
+            if letters[start] == "'" { start += 1; continue }
+            var end = start
+            while end < letters.count && letters[end] != "'" { end += 1 }
+            var memo: [Int: Parse?] = [:]
+            guard let chunk = split(letters, from: start, to: end, partial: end == letters.count, memo: &memo) else { return nil }
+            if !result.partial.isEmpty { return nil }
+            result.syllables += chunk.syllables
+            result.partial = chunk.partial
+            result.ends += chunk.ends
+            start = end
+        }
+        return result
+    }
+
+    private static func split(_ letters: [Character], from start: Int, to end: Int, partial: Bool,
+                              memo: inout [Int: Parse?]) -> Parse? {
+        if start == end { return Parse() }
+        if let known = memo[start] { return known }
+        var found: Parse? = nil
+        for length in stride(from: min(6, end - start), through: 1, by: -1) {
+            let piece = String(letters[start..<start + length])
+            guard let syllable = syllables.contains(piece) ? piece : aliases[piece],
+                  var rest = split(letters, from: start + length, to: end, partial: partial, memo: &memo) else { continue }
+            rest.syllables.insert(syllable, at: 0)
+            rest.ends.insert(start + length, at: 0)
+            found = rest
+            break
+        }
+        if found == nil, partial {
+            let piece = String(letters[start..<end])
+            if prefixes.contains(piece) { found = Parse(syllables: [], partial: piece, ends: [end]) }
+        }
+        memo[start] = found
+        return found
+    }
+
+    /// The double-pinyin code of a syllable, as the dictionary indexes it.
+    static func code(_ syllable: String) -> String? { MicrosoftShuangpin.codes(for: syllable).first }
+    /// The complete syllables' code.
+    static func baseCode(_ parse: Parse) -> String? {
+        var result = ""
+        for syllable in parse.syllables {
+            guard let code = code(syllable) else { return nil }
+            result += code
+        }
+        return result
+    }
+    /// Codes for the whole input: the unfinished syllable becomes each syllable it begins.
+    static func codes(_ parse: Parse) -> [String] {
+        guard let base = baseCode(parse) else { return [] }
+        guard !parse.partial.isEmpty else { return base.isEmpty ? [] : [base] }
+        var result: [String] = []
+        for syllable in MicrosoftShuangpin.syllables where syllable.hasPrefix(parse.partial) {
+            if let code = code(syllable), !result.contains(base + code) { result.append(base + code) }
+        }
+        return result
+    }
+    /// Code prefixes for longer phrases: an initial alone searches by its key.
+    static func completionCodes(_ parse: Parse) -> [String] {
+        guard let base = baseCode(parse) else { return [] }
+        if let key = initialKeys[parse.partial] { return [base + key] }
+        return codes(parse)
+    }
+    /// The marked text: syllables separated by apostrophes (zhong'guo).
+    static func spell(_ input: String) -> String {
+        guard let parse = parse(input) else { return input }
+        let letters = Array(input)
+        var parts: [String] = []
+        var start = 0
+        for end in parse.ends {
+            parts.append(String(letters[start..<end].filter { $0 != "'" }))
+            start = end
+        }
+        return parts.joined(separator: "'")
+    }
+}
+
 struct ShuangpinCandidate: Equatable {
     let text: String
     let pinyin: String
@@ -211,6 +329,47 @@ final class ShuangpinDictionary {
         }
         var seen = Set<String>()
         return result.filter { seen.insert($0.text).inserted }
+    }
+
+    /// Standard pinyin conversions: phrases spelling the whole input first (the unfinished
+    /// syllable completed every way it can be), then phrases for its first syllables, longest
+    /// first. Choosing one of those converts only its syllables. `whole` counts the first group.
+    func pinyinCandidates(for parse: FullPinyin.Parse) -> (candidates: [ShuangpinCandidate], whole: Int) {
+        var whole: [Entry] = []
+        for code in FullPinyin.codes(parse) { whole += entries[code, default: []] }
+        whole.sort { $0.weight > $1.weight }
+        var result = whole.map { $0.candidate }
+        if result.isEmpty, parse.partial.isEmpty, parse.syllables.count > 1, let base = FullPinyin.baseCode(parse),
+           let parts = segments(base) {
+            result = [ShuangpinCandidate(text: parts.map({ $0.text }).joined(), pinyin: parts.map({ $0.pinyin }).joined(separator: " "))]
+        }
+        var seen = Set<String>()
+        result = result.filter { seen.insert($0.text).inserted }
+        let wholeCount = result.count
+        var prefix = parse
+        prefix.partial = ""
+        if parse.partial.isEmpty { prefix.syllables.removeLast(min(1, prefix.syllables.count)) }
+        while !prefix.syllables.isEmpty {
+            if let code = FullPinyin.baseCode(prefix) {
+                result += entries[code, default: []].map { $0.candidate }.filter { seen.insert($0.text).inserted }
+            }
+            prefix.syllables.removeLast()
+        }
+        return (result, wholeCount)
+    }
+
+    /// Longer phrases that begin with the typed pinyin.
+    func pinyinCompletions(for parse: FullPinyin.Parse) -> [ShuangpinCandidate] {
+        let codes = FullPinyin.completionCodes(parse)
+        let lists = codes.prefix(8).map { completionCandidates(for: $0) }
+        var result: [ShuangpinCandidate] = []
+        var seen = Set<String>()
+        for index in 0..<ShuangpinEngine.pageSize {
+            for list in lists where list.indices.contains(index) && seen.insert(list[index].text).inserted {
+                result.append(list[index])
+            }
+        }
+        return Array(result.prefix(ShuangpinEngine.pageSize))
     }
 
     private func segments(_ code: String) -> [ShuangpinCandidate]? {
@@ -338,7 +497,15 @@ struct ShuangpinEngine {
     var completionsEnabled = false {
         didSet { if oldValue != completionsEnabled { update() } }
     }
-    init(dictionary: ShuangpinDictionary = .shared) { self.dictionary = dictionary }
+    /// Standard pinyin or double pinyin. Changing it drops anything being typed.
+    var scheme: ChineseScheme = .microsoftShuangpin {
+        didSet { if oldValue != scheme { code = ""; update() } }
+    }
+    init(dictionary: ShuangpinDictionary = .shared, scheme: ChineseScheme = .microsoftShuangpin) {
+        self.dictionary = dictionary
+        self.scheme = scheme
+    }
+    /// The keys typed so far: letters (and apostrophes) for pinyin, key pairs for double pinyin.
     private(set) var code = ""
     private(set) var candidates: [ShuangpinCandidate] = []
     private(set) var selectedIndex = 0
@@ -348,12 +515,26 @@ struct ShuangpinEngine {
     var pageStart: Int { selectedIndex / Self.pageSize * Self.pageSize }
     var visibleCandidates: [ShuangpinCandidate] { Array(candidates.dropFirst(pageStart).prefix(Self.pageSize)) }
     /// The composing text as spelled pinyin.
-    var preview: String { MicrosoftShuangpin.spell(code) }
-    /// The label for a key given what has been typed so far.
-    func keyLabel(_ key: String) -> String? { MicrosoftShuangpin.label(forKey: key, after: code) }
+    var preview: String { scheme == .pinyin ? FullPinyin.spell(code) : MicrosoftShuangpin.spell(code) }
+    /// What Return and a literal commit type: the letters as typed for pinyin, spelled pinyin for double pinyin.
+    var literal: String { scheme == .pinyin ? code : preview }
+    /// The label for a key given what has been typed so far. Pinyin keys type their own letters.
+    func keyLabel(_ key: String) -> String? {
+        guard scheme == .pinyin else { return MicrosoftShuangpin.label(forKey: key, after: code) }
+        guard key.count == 1, let c = key.first else { return nil }
+        return c.isLetter && c.isASCII ? key.lowercased() : nil
+    }
+    /// Whether a key types into the composition.
+    func accepts(_ key: String) -> Bool {
+        guard key.count == 1, let c = key.first else { return false }
+        if scheme == .pinyin {
+            if c == "'" { return isPending && code.last != "'" && code.count < 64 }
+            return "abcdefghijklmnopqrstuvwxyz".contains(c) && code.count < 64
+        }
+        return "abcdefghijklmnopqrstuvwxyz;".contains(c) && (c != ";" || code.count % 2 == 1) && code.count < 32
+    }
     mutating func append(_ key: String) -> EngineEffect {
-        guard key.count == 1, let c = key.first, "abcdefghijklmnopqrstuvwxyz;".contains(c),
-              (c != ";" || code.count % 2 == 1), code.count < 32 else { return .none }
+        guard accepts(key) else { return .none }
         code += key
         update()
         return .marked(preview)
@@ -374,6 +555,9 @@ struct ShuangpinEngine {
         guard !candidates.isEmpty else { return }
         selectedIndex = max(0, min(candidates.count - 1, selectedIndex + delta))
     }
+    /// Commits the selected (or numbered) candidate, or the literal text. A pinyin candidate
+    /// for only the first syllables converts those; the rest stays pending (`isPending`), and
+    /// the host marks `preview` again.
     mutating func choose(_ number: Int? = nil, literal: Bool = false) -> EngineEffect {
         guard isPending else { return .none }
         if let number = number {
@@ -381,21 +565,73 @@ struct ShuangpinEngine {
             guard number >= 1, number <= Self.pageSize, candidates.indices.contains(index) else { return .none }
             selectedIndex = index
         }
-        guard let text = literal ? preview : selected?.text else { return .none }
+        if literal {
+            let text = self.literal
+            _ = cancel()
+            return .commit(text)
+        }
+        guard let candidate = selected else { return .none }
+        let rest = remainder(after: candidate)
         _ = cancel()
-        return .commit(text)
+        if !rest.isEmpty {
+            code = rest
+            update()
+        }
+        return .commit(candidate.text)
     }
-    /// Completions follow the exact conversions, so Space (the first candidate) never picks a prediction.
+    /// Return: double pinyin commits the selection (spelled pinyin when there is none);
+    /// standard pinyin types the letters themselves, as other pinyin keyboards do.
+    mutating func commitReturn() -> EngineEffect {
+        choose(literal: scheme == .pinyin || selected == nil)
+    }
+    /// Ends the composition (punctuation, a switch, losing focus): the selection when it
+    /// converts everything typed, otherwise the literal text.
+    mutating func finish() -> EngineEffect {
+        guard let candidate = selected, remainder(after: candidate).isEmpty else { return choose(literal: true) }
+        return choose()
+    }
+    /// The pinyin left after a candidate that converts only the first syllables.
+    private func remainder(after candidate: ShuangpinCandidate) -> String {
+        guard scheme == .pinyin, !candidate.isCompletion, let parse = FullPinyin.parse(code) else { return "" }
+        let used = candidate.pinyin.split(separator: " ").count
+        guard used > 0, used < parse.count else { return "" }
+        var rest = Substring(String(Array(code)[parse.ends[used - 1]...]))
+        while rest.first == "'" { rest = rest.dropFirst() }
+        return String(rest)
+    }
+    /// Background work for longer phrases than those typed; hosts run it off the main thread
+    /// and pass the result to applyCompletions.
+    func completionLookup() -> () -> [ShuangpinCandidate] {
+        let dictionary = self.dictionary, code = self.code
+        guard scheme == .pinyin else { return { dictionary.candidates(for: code, completing: true) } }
+        guard let parse = FullPinyin.parse(code) else { return { [] } }
+        return { dictionary.pinyinCompletions(for: parse) }
+    }
+    /// Completions follow the exact conversions, so Space (the first candidate) never picks a
+    /// prediction. Pinyin candidates for only the first syllables come after them.
     mutating func applyCompletions(_ values: [ShuangpinCandidate], for expectedCode: String) {
         guard completionsEnabled, code == expectedCode else { return }
-        let exact = Array(candidates.prefix(exactCount))
-        candidates = exact + values.filter { value in !exact.contains { $0.text == value.text } }
+        let exact = Array(base.prefix(exactCount)), rest = Array(base.dropFirst(exactCount))
+        let added = values.filter { value in !exact.contains { $0.text == value.text } }
+        candidates = exact + added + rest.filter { value in !added.contains { $0.text == value.text } }
         selectedIndex = min(selectedIndex, max(0, candidates.count - 1))
     }
+    private var base: [ShuangpinCandidate] = []
     private var exactCount = 0
     private mutating func update() {
-        candidates = dictionary.candidates(for: code)
-        exactCount = candidates.count
+        if scheme == .pinyin {
+            if let parse = FullPinyin.parse(code), parse.count > 0 {
+                let found = dictionary.pinyinCandidates(for: parse)
+                base = found.candidates
+                exactCount = found.whole
+            } else {
+                base = []; exactCount = 0
+            }
+        } else {
+            base = dictionary.candidates(for: code)
+            exactCount = base.count
+        }
+        candidates = base
         selectedIndex = 0
     }
 }

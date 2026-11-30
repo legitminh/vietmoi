@@ -425,6 +425,32 @@ import Foundation
         expect(chineseDoc.selection.location == 9 && chineseDoc.text == "abcdef\nxy\n12345", "Dragging space down moves to the next line without changing text")
         multilingual.moveCursorVertically(by: -1); multilingual.endCursorMovement()
         expect(chineseDoc.selection.location == 2, "Dragging space up moves to the previous line")
+        // Standard pinyin: the English layout's letters, converted by syllable.
+        let pinyinDoc = TestMobileDocument()
+        let pinyinDefaults = UserDefaults(suiteName: suite + ".pinyin")!
+        defer { pinyinDefaults.removePersistentDomain(forName: suite + ".pinyin") }
+        var pinyinProfile = KeyboardProfile.makeChinese()
+        pinyinProfile.inputType = .pinyin
+        pinyinProfile.suggestionsEnabled = false
+        let pinyinSettings = MobileKeyboardSettings(profiles: [pinyinProfile, .makeEnglish()], activeID: pinyinProfile.id, language: "vi")
+        let standard = MobileInputSession(document: pinyinDoc, defaults: pinyinDefaults,
+            settingsProvider: { pinyinSettings }, chineseDictionary: dictionary)
+        expect(standard.label(for: key("q")) == "q", "Standard pinyin keys show their letters")
+        type("zhongguo", standard)
+        expect(pinyinDoc.text == "zhong'guo" && standard.suggestions.first == "中国", "Standard pinyin marks syllables and offers phrases")
+        standard.space()
+        expect(pinyinDoc.text == "中国", "Space commits the first phrase")
+        type("woaini", standard)
+        standard.selectSuggestion(at: standard.suggestions.firstIndex(of: "我")!)
+        expect(pinyinDoc.text == "中国我ai'ni" && standard.pending, "Choosing the first syllable keeps the rest marked")
+        standard.space()
+        expect(pinyinDoc.text == "中国我爱你" && !standard.pending, "The rest converts next")
+        type("xi", standard); standard.literal("'"); type("an", standard)
+        expect(pinyinDoc.text == "中国我爱你xi'an" && standard.suggestions.first == "西安", "An apostrophe separates syllables")
+        standard.cancel()
+        expect(pinyinDoc.text == "中国我爱你", "Escape drops the pinyin")
+        type("hao", standard); standard.newline()
+        expect(pinyinDoc.text == "中国我爱你hao" && !standard.pending, "Return types the pinyin letters")
         // Shift shuffle range: the N most recently used keyboards.
         let windowSuite = "com.minh.viet.mobile.window.\(UUID().uuidString)"
         let windowDefaults = UserDefaults(suiteName: windowSuite)!

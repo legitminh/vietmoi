@@ -4,10 +4,14 @@ import Foundation
 
 // Portable profile values and schema migration. Persistence belongs to the host.
 enum InputType: String, CaseIterable {
-    case grid4x8, asciiPlus = "ascii+", telex, qwerty, microsoftShuangpin = "Microsoft Shuangpin"
+    case grid4x8, asciiPlus = "ascii+", telex, qwerty, pinyin = "Pinyin", microsoftShuangpin = "Microsoft Shuangpin"
     /// The language this layout belongs to (telex is a Vietnamese layout).
     var language: KeyboardLanguage {
-        self == .qwerty ? .english : self == .microsoftShuangpin ? .chinese : .vietnamese
+        switch self {
+        case .qwerty: return .english
+        case .pinyin, .microsoftShuangpin: return .chinese
+        default: return .vietnamese
+        }
     }
 }
 #if !hasFeature(Embedded)
@@ -57,7 +61,7 @@ enum KeyboardLanguage: String, CaseIterable {
         switch self {
         case .vietnamese: return [.asciiPlus, .grid4x8]
         case .english: return [.qwerty]
-        case .chinese: return [.microsoftShuangpin]
+        case .chinese: return [.pinyin, .microsoftShuangpin]
         }
     }
     var outputs: [OutputType] {
@@ -133,6 +137,8 @@ struct KeyboardProfile: Equatable, Identifiable {
         self.suggestionsEnabled = suggestionsEnabled
         normalize()
     }
+    /// How a Chinese keyboard is typed: standard pinyin on the English layout, or double pinyin.
+    var chineseScheme: ChineseScheme { inputType == .pinyin ? .pinyin : .microsoftShuangpin }
     /// Literal keyboards type plain text; the engine's literal mode implements them.
     var isLiteral: Bool { language == .english }
     /// Keep the input and output within those the language allows.
