@@ -115,6 +115,26 @@ enum VietnamesePredictionEngine {
                 let phrasePenalty = matched == 0 ? suffix.filter { $0 == " " }.count * 700 : 0
                 let score = entry.weight + contextual - suffix.count - phrasePenalty
                 best[suffix] = max(best[suffix] ?? Int.min, score)
+                // While a syllable is being typed, a phrase the context supports also
+                // lifts its first syllable, so "chúc mừng s" offers "inh" ahead of
+                // generic s- syllables and the one-syllable tier keeps the context.
+                if matched > 0, !normalizedPrefix.isEmpty, let space = suffix.firstIndex(of: " ") {
+                    let word = String(suffix[..<space])
+                    if !word.isEmpty {
+                        best[word] = max(best[word] ?? Int.min, entry.weight + contextual - word.count)
+                    }
+                }
+            }
+        }
+
+        // Complete the syllable being typed from the common-syllable list, so "ch"
+        // offers ào, ỉ, ưa and not only the phrases above. Rank sets the weight.
+        if !normalizedPrefix.isEmpty {
+            for (rank, syllable) in VietnameseSyllables.byFrequency.enumerated()
+            where syllable.hasPrefix(normalizedPrefix) {
+                let suffix = String(syllable.dropFirst(normalizedPrefix.count))
+                guard !suffix.isEmpty else { continue }
+                best[suffix] = max(best[suffix] ?? Int.min, 1400 - rank - suffix.count)
             }
         }
 
