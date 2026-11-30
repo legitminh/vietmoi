@@ -2,7 +2,7 @@ import AppKit
 
 final class ASCIIKeyboardView: NSView {
     private var cards: [(ASCIIKey, ThemedSurface, NSTextField)] = []
-    init(frame frameRect: NSRect, physicalLabels: Bool = false) {
+    init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         let rows = ASCIIKeyboardLayout.guideRows
         let unit = frameRect.width / 10
@@ -15,17 +15,10 @@ final class ASCIIKeyboardView: NSView {
                 card.wantsLayer = true
                 card.layer?.cornerRadius = AppDesign.keyRadius
                 let action = NSTextField(labelWithString: "")
-                action.frame = NSRect(x: 2, y: physicalLabels ? 3 : 10, width: unit - 8, height: 24)
+                action.frame = NSRect(x: 2, y: 10, width: unit - 8, height: 24)
                 action.alignment = .center
                 action.font = AppTheme.font(16, weight: .medium)
                 card.addSubview(action)
-                if physicalLabels && key.keyCode != 56 {
-                    let physical = NSTextField(labelWithString: key.label.uppercased())
-                    physical.frame = NSRect(x: 5, y: 28, width: unit - 12, height: 12)
-                    physical.font = AppTheme.font(9)
-                    physical.textColor = AppTheme.muted
-                    card.addSubview(physical)
-                }
                 addSubview(card)
                 cards.append((key, card, action))
                 x += unit
