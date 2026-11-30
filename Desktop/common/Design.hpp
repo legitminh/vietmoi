@@ -36,7 +36,7 @@ inline constexpr Copy copy[] = {
     {"shiftLimit", "thời gian nhấn shift trái", "left shift tap limit", "左 shift 轻点时限"},
     {"shiftLimitHelp", "chạm riêng để chuyển sang bàn phím tiếp theo. giữ hoặc dùng cùng phím khác để dùng shift bình thường.", "tap alone to switch to the next keyboard. hold or use with another key for normal shift.", "单独轻点切换到下一个键盘。按住或与其他键一起使用即为普通 shift。"},
     {"shiftShuffleRange", "số bàn phím shift chuyển qua", "shift shuffle range", "shift 切换范围"},
-    {"shiftShuffleRangeHelp", "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím, bắt đầu từ bàn phím bạn chọn ở đây và quay vòng về đầu danh sách. 0 là tất cả bàn phím.", "a shift tap only moves among this many keyboards, starting from the one selected here and wrapping to the top of the list. 0 means every keyboard.", "轻点 shift 只在这么多个键盘之间切换，从这里选中的键盘开始，到列表末尾后回到开头。0 表示所有键盘。"},
+    {"shiftShuffleRangeHelp", "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím bạn dùng gần đây nhất. 0 là tất cả bàn phím.", "a shift tap only moves among this many of your most recently used keyboards. 0 means every keyboard.", "轻点 shift 只在最近使用的这么多个键盘之间切换。0 表示所有键盘。"},
     {"shiftLimitError", "nhập từ 0,01 đến 5 giây. giá trị cũ vẫn được giữ.", "enter 0.01–5 seconds. your previous value was kept.", "请输入 0.01–5 秒。已保留之前的值。"},
     {"seconds", "giây", "seconds", "秒"},
     {"reset", "đặt lại", "reset", "重置"},

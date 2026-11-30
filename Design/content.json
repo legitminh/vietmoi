@@ -145,9 +145,9 @@
     "zh": "shift 切换范围"
   },
   "shiftShuffleRangeHelp": {
-    "vi": "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím, bắt đầu từ bàn phím bạn chọn ở đây và quay vòng về đầu danh sách. 0 là tất cả bàn phím.",
-    "en": "a shift tap only moves among this many keyboards, starting from the one selected here and wrapping to the top of the list. 0 means every keyboard.",
-    "zh": "轻点 shift 只在这么多个键盘之间切换，从这里选中的键盘开始，到列表末尾后回到开头。0 表示所有键盘。"
+    "vi": "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím bạn dùng gần đây nhất. 0 là tất cả bàn phím.",
+    "en": "a shift tap only moves among this many of your most recently used keyboards. 0 means every keyboard.",
+    "zh": "轻点 shift 只在最近使用的这么多个键盘之间切换。0 表示所有键盘。"
   },
   "shiftLimitError": {
     "vi": "nhập từ 0,01 đến 5 giây. giá trị cũ vẫn được giữ.",
