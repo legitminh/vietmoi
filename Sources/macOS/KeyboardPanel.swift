@@ -23,7 +23,6 @@ final class KeyboardPanel: NSObject {
     private var cards: [(NSView, NSTextField)] = []
     private var suggestionLabels: [NSButton] = []
     private var onChoose: ((Int) -> Void)?
-    private let chineseKeyboard = ASCIIKeyboardView(frame: NSRect(x: 16, y: 14, width: 552, height: 144), physicalLabels: true)
     /// The keyboard picker (a double Shift tap): a title, one row per keyboard and a hint.
     private var pickerRows: [NSButton] = []
     private let pickerTitle = NSTextField(labelWithString: "")
@@ -47,8 +46,6 @@ final class KeyboardPanel: NSObject {
         panel.contentView = content
         asciiKeyboard.isHidden = true
         content.addSubview(asciiKeyboard)
-        chineseKeyboard.isHidden = true
-        content.addSubview(chineseKeyboard)
         for index in 0..<32 {
             let row = index / 8, col = index % 8
             let card = ThemedSurface(frame: NSRect(x: 16 + col * 69, y: 183 - row * 57, width: 63, height: 51))
@@ -99,7 +96,6 @@ final class KeyboardPanel: NSObject {
         guard (showKeyboard || !suggestions.isEmpty), !SettingsWindow.shared.isFrontmost else { hide(); return }
         self.onChoose = onChoose
         hidePicker()
-        chineseKeyboard.isHidden = true
         let useASCII = inputType == .asciiPlus || engine.ascii
         let baseHeight: CGFloat = showKeyboard ? (useASCII ? 168 : 250) : 0
         // With suggestions on, their row keeps its place even while empty, so the keyboard
@@ -161,23 +157,24 @@ final class KeyboardPanel: NSObject {
         hidePicker()
         let rows = (chinese.visibleCandidates.count + 2) / 3
         let base: CGFloat = showKeyboard ? 168 : 0
-        panel.setContentSize(NSSize(width: 584, height: base + CGFloat(rows) * 36))
-        asciiKeyboard.isHidden = true
+        // The same panel, keys and sizes as the Vietnamese ASCII+ keyboard: each key shows only what it types.
+        let width: CGFloat = 512, column = (width - 24) / 3
+        panel.setContentSize(NSSize(width: width, height: base + CGFloat(rows) * 36))
         cards.forEach { $0.0.isHidden = true }
-        chineseKeyboard.isHidden = !showKeyboard
+        asciiKeyboard.isHidden = !showKeyboard
         let actions = Dictionary(uniqueKeysWithValues: ASCIIKeyboardLayout.keys.compactMap { key -> (UInt16, String)? in
             chinese.keyLabel(key.label).map { (key.keyCode, $0) }
         })
-        chineseKeyboard.update(actions: actions, literal: false)
+        asciiKeyboard.update(actions: actions, literal: false)
         for (index, button) in suggestionLabels.enumerated() {
             guard chinese.visibleCandidates.indices.contains(index) else { button.isHidden = true; continue }
             let candidate = chinese.visibleCandidates[index]
             button.isHidden = false
             button.title = "\(index + 1)  \(candidate.text)"
             button.setAccessibilityLabel(candidate.text + ", " + candidate.pinyin + (candidate.isCompletion ? ", " + AppCopy.text("suggestions") : ""))
-            let x = CGFloat(12 + (index % 3) * 188)
+            let x = 12 + CGFloat(index % 3) * column
             let y = base + CGFloat(rows - 1 - index / 3) * 36 + 3
-            button.frame = NSRect(x: x, y: y, width: 182, height: 30)
+            button.frame = NSRect(x: x, y: y, width: column - 6, height: 30)
             button.layer?.borderColor = (chinese.pageStart + index == chinese.selectedIndex ? AppTheme.ink : AppTheme.border).cgColor
         }
         if !showKeyboard && chinese.visibleCandidates.isEmpty { hide(); return }
@@ -190,7 +187,6 @@ final class KeyboardPanel: NSObject {
         guard !SettingsWindow.shared.isFrontmost else { hide(); return }
         self.onChoose = onChoose
         asciiKeyboard.isHidden = true
-        chineseKeyboard.isHidden = true
         cards.forEach { $0.0.isHidden = true }
         suggestionLabels.forEach { $0.isHidden = true }
         let rowHeight: CGFloat = 30, width: CGFloat = 320, header: CGFloat = 30, footer: CGFloat = 26
