@@ -27,7 +27,9 @@ final class SharedAppViewController: UIViewController {
     private static func state(_ settings: MobileKeyboardSettings) -> [String: Any] {
         let profiles = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(settings.profiles))) as? [[String: Any]] ?? []
         return ["profiles": profiles, "activeID": settings.activeID.uuidString,
-                "interfaceLanguage": settings.language, "shiftTapSeconds": ShiftTapDetector.defaultTapSeconds]
+                "interfaceLanguage": settings.language, "shiftTapSeconds": ShiftTapDetector.defaultTapSeconds,
+                "shiftShuffleRange": settings.shiftShuffleRange,
+                "keyboardDragSelection": settings.keyboardDragSelection]
     }
 
     private func save(_ state: [String: Any]) {
@@ -48,6 +50,8 @@ final class SharedAppViewController: UIViewController {
         }
         if let text = state["activeID"] as? String, let id = UUID(uuidString: text) { next.activeID = id }
         if let language = state["interfaceLanguage"] as? String { next.language = language }
+        if let range = state["shiftShuffleRange"] as? Int, ShiftShuffle.isValid(range) { next.shiftShuffleRange = range }
+        if let drag = state["keyboardDragSelection"] as? Bool { next.keyboardDragSelection = drag }
         do { try store.save(next.supported) } catch { app.push() }
     }
 }

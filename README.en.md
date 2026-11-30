@@ -210,6 +210,7 @@ these tokens into ordinary o. Dictionary examples: [xoong](https://vi.wiktionary
 ## Editing and mode switching
 
 - **Short isolated Left Shift tap:** toggle Sieuviet / literal ASCII on release. Keep the visible partial text and end its input cycle without adding a space; retain the selected mode across text fields. For example, `m` → Shift tap → `y` produces `my`. Holding Shift or using it with another key preserves normal Shift behavior. Right Shift is a regular modifier.
+- **Double Left Shift tap (computers):** list every keyboard in place of the on-screen keyboard; press the key beside one (or ↑↓ then Return) to pick it, Esc to keep the current one. Keyboards inside the Shift cycle are bold and underlined. Can be turned off in keyboard settings.
 - **Space:** keep visible partial text, add one space, and start a fresh cycle. For example, `m` → Space produces `m `. Incomplete words and abbreviations are allowed.
 - **Backspace:** undo one input round while composing, including deleting the first initial; native deletion otherwise.
 - **Escape:** cancel unfinished input and restore any replaced selection where supported.

@@ -11,13 +11,17 @@ final class SettingsWindow: NSWindowController, NSWindowDelegate {
 
     private static func readState() -> [String: Any] {
         var state = KeyboardProfiles.shared.sharedState()
+        state["shiftPicker"] = KeyboardPreferences.shared.shiftPicker
         state["interfaceLanguage"] = KeyboardPreferences.shared.language
         state["shiftTapSeconds"] = KeyboardPreferences.shared.shiftTapSeconds
+        state["shiftShuffleRange"] = KeyboardPreferences.shared.shiftShuffleRange
         return state
     }
     private static func writeState(_ state: [String: Any]) {
         let preferences = KeyboardPreferences.shared
+        if let picker = state["shiftPicker"] as? Bool { preferences.shiftPicker = picker }
         if let seconds = state["shiftTapSeconds"] as? Double { preferences.setShiftTapSeconds(seconds) }
+        if let range = state["shiftShuffleRange"] as? Int { preferences.setShiftShuffleRange(range) }
         if let language = state["interfaceLanguage"] as? String, language != preferences.language {
             preferences.language = language
             AppCopy.language = preferences.language

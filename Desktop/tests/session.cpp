@@ -112,6 +112,23 @@ int main(int argc, char **argv) {
           check(!mark(0x2d,false,U'-') && !mark(0x37,false,U'.') && doc.text == "má!. ", "other keys end the block");
           tap(session); type(session,"msed");
           check(session.keyboard().id == "O" && !mark(0x36,false,U',') && doc.text == "má!. má ", "the keyboard setting turns it off"); }
+        { std::istringstream file("version=4\nlanguage=vi\nactive=B\nshiftShuffleRange=2\nkeyboard=A,vi,ascii+,sieuviet,sieuviet,1,A\n"
+                                    "keyboard=B,en,qwerty,sieuviet,literal,1,B\nkeyboard=C,vi,ascii+,sieuviet,sieuviet,1,C\n");
+          auto settings = sv::parseSettings(file);
+          check(settings.shiftShuffleRange == 2, "shift shuffle range parses");
+          std::istringstream again(sv::formatSettings(settings)); check(sv::parseSettings(again) == settings, "shift shuffle range round trip");
+          Document doc; sv::Session session(core, doc, settings);
+          tap(session); check(session.keyboard().id == "C", "with one keyboard used, the next ones fill the range");
+          tap(session); check(session.keyboard().id == "B", "range 2 toggles");
+          settings.active = "A"; check(session.configure(settings), "a new selection adopts");
+          tap(session); check(session.keyboard().id == "B", "range 2 cycles the two most recently used");
+          tap(session); check(session.keyboard().id == "A", "the least recent keyboard is never reached");
+          tap(session); tap(session); check(session.keyboard().id == "A", "Shift taps do not change which keyboards they cycle");
+          settings.shiftShuffleRange = 0; check(session.configure(settings), "range 0 adopts");
+          check(sv::formatSettings(settings).find("shiftShuffle") == std::string::npos, "range 0 writes nothing new");
+          tap(session); tap(session); tap(session); check(session.keyboard().id == "A", "range 0 cycles every keyboard"); }
+        { std::istringstream file("version=4\nshiftShuffleRange=-3\nkeyboard=A,vi,ascii+,sieuviet,sieuviet,1,A\n");
+          check(sv::parseSettings(file).shiftShuffleRange == 0, "an invalid range falls back to every keyboard"); }
         { std::istringstream file("version=1\ninput=1\noutput=1\nlanguage=vi\n");
           auto list = sv::keyboardList(sv::parseSettings(file));
           check(list.size() == 2 && list[0].input == 1 && list[0].output == 1 && list[1].literal(), "version 1 migrates to [Vietnamese, English]"); }

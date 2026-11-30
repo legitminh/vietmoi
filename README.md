@@ -89,6 +89,7 @@ Thanh luôn đặt trên âm chính, không đặt trên âm đệm hoặc âm c
 ## Sửa, chuyển chế độ và viết hoa
 
 - **Nhấn riêng Shift trái thật nhanh:** đổi tiếng Việt / ASCII khi nhả phím. Giữ phần đang gõ, kết thúc chu kỳ mà không thêm dấu cách. Giữ Shift hoặc dùng cùng phím khác vẫn là Shift thông thường; Shift phải không đổi chế độ.
+- **Nhấn nhanh Shift trái hai lần (máy tính):** hiện danh sách mọi bàn phím thay cho bàn phím ảo; nhấn phím ghi bên cạnh (hoặc ↑↓ rồi Return) để chọn, Esc để giữ nguyên. Bàn phím trong phạm vi xoay vòng của Shift được in đậm và gạch chân. Tắt được trong cài đặt bàn phím.
 - **Dấu cách:** giữ phần chưa hoàn tất, thêm một dấu cách và bắt đầu chu kỳ mới.
 - **Xóa lùi:** khi đang ghép âm, lùi lại một lượt; ngoài lúc ghép âm, xóa bình thường.
 - **Escape:** hủy phần đang ghép và khôi phục vùng chọn đã thay nếu ứng dụng hỗ trợ.

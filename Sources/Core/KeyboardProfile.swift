@@ -152,6 +152,47 @@ struct KeyboardProfile: Equatable, Identifiable {
     /// A new list types Vietnamese, and a Shift tap reaches English, as before keyboards were listed.
     static func makeDefaultList() -> [KeyboardProfile] { [makeDefault(), makeEnglish()] }
 }
+/// Which keyboards a Shift tap cycles over. With a range N, the N most recently used
+/// keyboards (the current one always among them), visited in list order. Shift taps move
+/// among them without changing which ones they are; choosing another keyboard elsewhere
+/// (settings, a picker) brings it in and drops the least recent. While fewer than N have
+/// been used, the keyboards after the current one fill in. A range of 0, or one covering
+/// the whole list, cycles over every keyboard as before.
+enum ShiftShuffle {
+    static let defaultRange = 0
+    static let maximumRange = 99
+    static func isValid(_ range: Int) -> Bool { range >= 0 && range <= maximumRange }
+    /// List indices a Shift tap cycles over, in list order. `recent` is most recent first.
+    static func keyboards(current: Int, count: Int, recent: [Int], range: Int) -> [Int] {
+        guard count > 0 else { return [] }
+        guard range > 0 && range < count else { return Array(0..<count) }
+        let start = min(max(current, 0), count - 1)
+        var chosen: [Int] = []
+        for index in [start] + recent + (1..<count).map({ (start + $0) % count })
+        where index >= 0 && index < count && !chosen.contains(index) {
+            chosen.append(index)
+            if chosen.count == range { break }
+        }
+        return chosen.sorted()
+    }
+    /// The keyboard a Shift tap moves to.
+    static func next(after current: Int, count: Int, recent: [Int], range: Int) -> Int {
+        step(current, count: count, recent: recent, range: range, by: 1)
+    }
+    /// Undoes `next` (the iOS and web Caps Lock double tap moves back one).
+    static func previous(before current: Int, count: Int, recent: [Int], range: Int) -> Int {
+        step(current, count: count, recent: recent, range: range, by: -1)
+    }
+    private static func step(_ current: Int, count: Int, recent: [Int], range: Int, by offset: Int) -> Int {
+        let list = keyboards(current: current, count: count, recent: recent, range: range)
+        guard let position = list.firstIndex(of: min(max(current, 0), count - 1)) else { return list.first ?? 0 }
+        return list[(position + offset + list.count) % list.count]
+    }
+    /// The use history after `id` was used: most recent first, no repeats, bounded.
+    static func remember<ID: Equatable>(_ id: ID, in recent: [ID]) -> [ID] {
+        [id] + recent.filter { $0 != id }.prefix(maximumRange)
+    }
+}
 #if !hasFeature(Embedded)
 extension KeyboardProfile: Codable {
     private enum CodingKeys: String, CodingKey {

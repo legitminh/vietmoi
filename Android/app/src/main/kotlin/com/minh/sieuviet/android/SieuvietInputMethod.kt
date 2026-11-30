@@ -16,10 +16,16 @@ class SieuvietInputMethod : InputMethodService() {
     // The IME's current list position. A Shift tap moves it without writing the
     // app's snapshot; a new selection made in the app is adopted.
     private val local by lazy { getSharedPreferences("ime-keyboard", MODE_PRIVATE) }
+    // Keyboard ids most recently used first, for the shift shuffle range.
+    private var recent: List<String>
+        get() = local.getString("recent", null)?.split(',')?.filter { it.isNotEmpty() } ?: emptyList()
+        set(value) { local.edit().putString("recent", value.joinToString(",")).apply() }
+    private fun remember(id: String) { if (recent.firstOrNull() != id) recent = ShiftShuffle.remember(id, recent) }
     private fun resolve(): KeyboardProfile {
         val appActive = settings.activeId
         if (local.getString("seen", null) != appActive) {
             local.edit().putString("seen", appActive).putString("active", appActive).apply()
+            remember(settings.active.id)
             return settings.active
         }
         val id = local.getString("active", null)
@@ -30,19 +36,20 @@ class SieuvietInputMethod : InputMethodService() {
         val info = attribute ?: return
         session = EditorSession(connection, profile, info, profile.literal || forcedAscii, start, end).also { current ->
             current.onChange = { surface?.render() }
-            if (!forcedAscii) current.onNextKeyboard = { switchTo(settings.next(current.profile.id)) }
+            if (!forcedAscii) current.onNextKeyboard = { switchTo(settings.next(current.profile.id, recent)) }
         }
     }
     /** Replace the session with another keyboard's, keeping the caret. */
     fun switchTo(profile: KeyboardProfile) {
         val old = session ?: return
         local.edit().putString("active", profile.id).apply()
+        remember(profile.id)
         val start = old.observedStart; val end = old.observedEnd
         old.close(); session = null
         open(profile, start, end)
         surface?.render()
     }
-    fun previousKeyboard() { session?.let { it.finish(); switchTo(settings.previous(it.profile.id)) } }
+    fun previousKeyboard() { session?.let { it.finish(); switchTo(settings.previous(it.profile.id, recent)) } }
     override fun onEvaluateFullscreenMode() = false
     override fun onEvaluateInputViewShown(): Boolean { super.onEvaluateInputViewShown(); return true }
 

@@ -21,6 +21,23 @@ defaults.set(-0.1, forKey: "shiftTapSeconds.v1")
 expect(preferences.shiftTapSeconds == 0.20, "Invalid stored preference falls back to the default")
 defaults.set("bad value", forKey: "shiftTapSeconds.v1")
 expect(preferences.shiftTapSeconds == 0.20, "Malformed preferences recover")
+expect(preferences.shiftShuffleRange == 0, "Shift shuffle range defaults to every keyboard")
+expect(preferences.setShiftShuffleRange(2) && KeyboardPreferences(defaults: defaults).shiftShuffleRange == 2, "Shift shuffle range survives restart")
+for invalid in [-1, 100] {
+    expect(!preferences.setShiftShuffleRange(invalid) && preferences.shiftShuffleRange == 2, "Invalid ranges keep the saved value")
+}
+defaults.set(1.5, forKey: "shiftShuffleRange.v1")
+expect(preferences.shiftShuffleRange == 0, "A fractional stored range falls back to every keyboard")
+expect(ShiftShuffle.keyboards(current: 1, count: 3, recent: [1, 0], range: 2) == [0, 1], "Range 2 is the two most recently used")
+expect(ShiftShuffle.next(after: 1, count: 3, recent: [1, 0], range: 2) == 0 && ShiftShuffle.next(after: 0, count: 3, recent: [0, 1], range: 2) == 1,
+       "Range 2 toggles between them")
+expect(ShiftShuffle.keyboards(current: 2, count: 3, recent: [], range: 2) == [0, 2], "Without history the following keyboards fill in, wrapping")
+expect(ShiftShuffle.keyboards(current: 1, count: 3, recent: [], range: 0) == [0, 1, 2] && ShiftShuffle.keyboards(current: 1, count: 3, recent: [], range: 9) == [0, 1, 2],
+       "0 or a range beyond the list is every keyboard")
+expect(ShiftShuffle.next(after: 1, count: 4, recent: [1, 3, 0, 2], range: 3) == 3 && ShiftShuffle.next(after: 3, count: 4, recent: [3, 1, 0, 2], range: 3) == 0,
+       "Range 3 visits its keyboards in list order")
+expect(ShiftShuffle.previous(before: 0, count: 3, recent: [0, 1], range: 2) == 1, "Stepping back stays among them")
+expect(ShiftShuffle.remember("b", in: ["a", "b", "c"]) == ["b", "a", "c"], "Using a keyboard moves it to the front")
 
 var tap = ShiftTapDetector()
 tap.press(at: 0, threshold: 0.2, isolated: true)

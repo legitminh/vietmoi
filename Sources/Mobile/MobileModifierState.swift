@@ -20,7 +20,8 @@ struct MobileShiftState {
     static let holdSeconds = 0.20
     static let doubleTapSeconds = 0.30
     private(set) var heldSince: TimeInterval?
-    private var usedWhileHeld = false
+    /// Another key was typed during this hold (Shift worked as a modifier).
+    private(set) var usedWhileHeld = false
     private var secondTap = false
     private var exitingLock = false
     private var lastTap: TimeInterval?
@@ -92,5 +93,45 @@ struct MobileSymbolState {
     mutating func cancelHold() {
         if held != nil { page = previous }
         held = nil
+    }
+}
+
+/// Keyboard drag selection: how far a held Shift has been pulled out of its key.
+/// The list fades in against some resistance, then stays once fully shown.
+struct ShiftDragReveal {
+    /// Points outside the Shift key before anything shows.
+    static let deadZone = 8.0
+    /// Further points that show the list fully.
+    static let travel = 70.0
+    /// The list's edge band that scrolls when the finger rests in it.
+    static let scrollBand = 40.0
+    static let maxScrollStep = 9.0
+    private(set) var progress = 0.0
+    /// The list was fully shown; moving back toward Shift no longer hides it.
+    private(set) var revealed = false
+    var engaged: Bool { progress > 0 }
+
+    /// How far a point lies outside a rectangle (0 inside it).
+    static func distance(x: Double, y: Double, minX: Double, minY: Double, maxX: Double, maxY: Double) -> Double {
+        let dx = x < minX ? minX - x : (x > maxX ? x - maxX : 0)
+        let dy = y < minY ? minY - y : (y > maxY ? y - maxY : 0)
+        return (dx * dx + dy * dy).squareRoot()
+    }
+    /// Update from the finger's distance outside the Shift key; returns the list's visibility, 0 to 1.
+    @discardableResult mutating func pull(_ distance: Double) -> Double {
+        if revealed { return 1 }
+        let linear = min(1, max(0, distance - Self.deadZone) / Self.travel)
+        // Resistance: slow at first (ease in), then quicker as the pull commits.
+        progress = linear * linear * (3 - 2 * linear)
+        if linear >= 1 { revealed = true; progress = 1 }
+        return progress
+    }
+    mutating func reset() { progress = 0; revealed = false }
+    /// Points to scroll the list this frame for a finger at `y` in a list `height` tall (negative scrolls up).
+    static func scrollStep(y: Double, height: Double) -> Double {
+        guard height > 2 * scrollBand else { return 0 }
+        if y > height - scrollBand { return maxScrollStep * min(1, (y - (height - scrollBand)) / scrollBand) }
+        if y < scrollBand { return -maxScrollStep * min(1, (scrollBand - y) / scrollBand) }
+        return 0
     }
 }

@@ -35,6 +35,8 @@ inline constexpr Copy copy[] = {
     {"roundHelp", "âm đầu → âm đệm + âm chính → âm cuối → thanh, rồi dấu cách. quốc ngữ chuyển âm tiết hoàn chỉnh sang cách viết chuẩn; phần chưa xong giữ nguyên dạng phiên âm.", "initial → onglide + core vowel → final → tone, then a space. quốc ngữ converts completed words to standard vietnamese; unfinished text stays phonetic.", "声母 → 介音 + 主元音 → 韵尾 → 声调，然后空格。quốc ngữ 会把完整的词转换为标准越南语；未完成的部分保持拼音形式。"},
     {"shiftLimit", "thời gian nhấn shift trái", "left shift tap limit", "左 shift 轻点时限"},
     {"shiftLimitHelp", "chạm riêng để chuyển sang bàn phím tiếp theo. giữ hoặc dùng cùng phím khác để dùng shift bình thường.", "tap alone to switch to the next keyboard. hold or use with another key for normal shift.", "单独轻点切换到下一个键盘。按住或与其他键一起使用即为普通 shift。"},
+    {"shiftShuffleRange", "số bàn phím shift chuyển qua", "shift shuffle range", "shift 切换范围"},
+    {"shiftShuffleRangeHelp", "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím bạn dùng gần đây nhất. 0 là tất cả bàn phím.", "a shift tap only moves among this many of your most recently used keyboards. 0 means every keyboard.", "轻点 shift 只在最近使用的这么多个键盘之间切换。0 表示所有键盘。"},
     {"shiftLimitError", "nhập từ 0,01 đến 5 giây. giá trị cũ vẫn được giữ.", "enter 0.01–5 seconds. your previous value was kept.", "请输入 0.01–5 秒。已保留之前的值。"},
     {"seconds", "giây", "seconds", "秒"},
     {"reset", "đặt lại", "reset", "重置"},
@@ -67,6 +69,7 @@ inline constexpr Copy copy[] = {
     {"return", "xuống dòng", "return", "换行"},
     {"backspace", "xóa lùi", "backspace", "退格"},
     {"nextKeyboard", "bàn phím tiếp theo", "next keyboard", "下一个键盘"},
+    {"dragToKeyboard", "kéo tới bàn phím rồi thả", "drag to a keyboard, then let go", "拖到一个键盘后松开"},
     {"numbersSymbols", "số và ký hiệu", "numbers and symbols", "数字和符号"},
     {"moreSymbols", "ký hiệu khác", "more symbols", "更多符号"},
     {"shift", "shift", "shift", "shift"},
@@ -152,6 +155,10 @@ inline constexpr Copy copy[] = {
     {"adaptivePunctuationOn", "dấu câu thích ứng: bật", "adaptive punctuation: on", "自适应标点：开"},
     {"adaptivePunctuationOff", "dấu câu thích ứng: tắt", "adaptive punctuation: off", "自适应标点：关"},
     {"adaptivePunctuationHelp", "sau một khối tiếng việt, , . ? ! ; : thay khoảng trắng tự động rồi thêm một khoảng trắng: \"mệt quá \" + \"!\" → \"mệt quá! \".", "after a vietnamese block, , . ? ! ; : replace its automatic space and then add one: \"mệt quá \" + \"!\" → \"mệt quá! \".", "在越南语音节块之后，, . ? ! ; : 会替换自动空格并在后面加一个空格：\"mệt quá \" + \"!\" → \"mệt quá! \"。"},
+    {"keyboardPicker", "chọn bàn phím", "choose a keyboard", "选择键盘"},
+    {"keyboardPickerHint", "nhấn phím bên cạnh · ↑↓ rồi return · esc để giữ nguyên", "press the key beside it · ↑↓ then return · esc to keep", "按旁边的键 · ↑↓ 后按 return · esc 保持不变"},
+    {"shiftPicker", "nhấn shift hai lần", "double shift", "连按两次 shift"},
+    {"shiftPickerHelp", "trên máy tính, nhấn nhanh shift trái hai lần để hiện danh sách mọi bàn phím, rồi nhấn một phím để chọn, kể cả bàn phím ngoài phạm vi xoay vòng của shift. bàn phím trong phạm vi được in đậm và gạch chân.", "on a computer, tap left shift twice to list every keyboard, then press a key to pick one, even outside shift's cycle. keyboards in the cycle are bold and underlined.", "在电脑上，快速连按两次左 shift 可列出所有键盘，再按一个键选择，包括 shift 轮换范围之外的键盘。轮换范围内的键盘以粗体加下划线显示。"},
 };
 // Interface languages: Vietnamese (default), English and Chinese.
 inline std::string supportedLanguage(const std::string &value) { return value == "en" || value == "zh" ? value : "vi"; }
