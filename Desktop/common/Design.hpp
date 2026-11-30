@@ -67,6 +67,7 @@ inline constexpr Copy copy[] = {
     {"return", "xuống dòng", "return", "换行"},
     {"backspace", "xóa lùi", "backspace", "退格"},
     {"nextKeyboard", "bàn phím tiếp theo", "next keyboard", "下一个键盘"},
+    {"dragToKeyboard", "kéo tới bàn phím rồi thả", "drag to a keyboard, then let go", "拖到一个键盘后松开"},
     {"numbersSymbols", "số và ký hiệu", "numbers and symbols", "数字和符号"},
     {"moreSymbols", "ký hiệu khác", "more symbols", "更多符号"},
     {"shift", "shift", "shift", "shift"},

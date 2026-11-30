@@ -299,6 +299,11 @@
     "en": "next keyboard",
     "zh": "下一个键盘"
   },
+  "dragToKeyboard": {
+    "vi": "kéo tới bàn phím rồi thả",
+    "en": "drag to a keyboard, then let go",
+    "zh": "拖到一个键盘后松开"
+  },
   "numbersSymbols": {
     "vi": "số và ký hiệu",
     "en": "numbers and symbols",
