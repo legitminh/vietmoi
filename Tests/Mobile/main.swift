@@ -346,7 +346,7 @@ import Foundation
         let reader = MobileSettingsStore(snapshotURL: snapshot, defaults: defaults)
         expect(reader.load() == MobileKeyboardSettings(output: .quocNgu), "Keyboard reads saved choices after the app object exits")
         let snapshotKeys = Set(((try! JSONSerialization.jsonObject(with: Data(contentsOf: snapshot))) as! [String: Any]).keys)
-        expect(snapshotKeys == ["profiles", "activeID", "language"], "Snapshot contains only the keyboard list, selection and language")
+        expect(snapshotKeys == ["profiles", "activeID", "language", "shiftShuffleRange"], "Snapshot contains only the keyboard list, selection, language and Shift shuffle range")
         let reopenedApp = MobileSettingsStore(snapshotURL: snapshot, defaults: defaults)
         try! reopenedApp.save(.standard)
         expect(reader.current == MobileKeyboardSettings(output: .quocNgu), "Typing uses its cached snapshot without polling app settings")
