@@ -54,6 +54,8 @@ extension MobileTextDocument {
     // the app's snapshot; a new selection made in the app is adopted.
     private static let activeKey = "mobile.activeKeyboard.v1"
     private static let seenKey = "mobile.appActiveKeyboard.v1"
+    // Keyboard ids in the order they were last used, most recent first, for the shift shuffle range.
+    private static let recentKey = "mobile.recentKeyboards.v1"
     private static let legacyASCIIKey = "mobile.asciiMode.v1"
     private var settings: MobileKeyboardSettings
     private(set) var profile: KeyboardProfile
@@ -114,6 +116,7 @@ extension MobileTextDocument {
         profile = Self.resolve(initial, defaults: defaults)
         engine = Self.engine(for: profile)
         chinese.completionsEnabled = profile.language == .chinese && profile.suggestionsEnabled
+        remember(profile)
     }
     private static func engine(for profile: KeyboardProfile) -> KeyboardEngine {
         KeyboardEngine(outputType: profile.language == .vietnamese ? profile.outputType : .sieuviet,
@@ -143,6 +146,7 @@ extension MobileTextDocument {
         useProfile(Self.resolve(latest, defaults: defaults))
     }
     private func useProfile(_ next: KeyboardProfile) {
+        remember(next)
         guard next != profile || engine.ascii != next.isLiteral else { return }
         profile = next
         engine = Self.engine(for: next)
@@ -156,20 +160,41 @@ extension MobileTextDocument {
     /// The active keyboard's language label, numbered when the list has several of that language.
     var keyboardLabel: String { profile.languageLabel(among: settings.profiles) }
     #endif
-    /// The keyboard a Shift tap moves to.
+    /// Keyboard ids most recently used first.
+    private var recentIDs: [String] {
+        get { (defaults.string(forKey: Self.recentKey) ?? "").split(separator: ",").map { String($0) } }
+        set { defaults.set(newValue.joined(separator: ","), forKey: Self.recentKey) }
+    }
+    private func remember(_ next: KeyboardProfile) {
+        if recentIDs.first != next.id.uuidString { recentIDs = ShiftShuffle.remember(next.id.uuidString, in: recentIDs) }
+    }
+    private var recentIndices: [Int] {
+        recentIDs.compactMap { id in settings.profiles.firstIndex { $0.id.uuidString == id } }
+    }
+    /// The keyboards a Shift tap can reach: with a shift shuffle range, the most recently used ones; otherwise all.
+    var shiftRangeIDs: Set<UUID> {
+        let index = settings.profiles.firstIndex { $0.id == profile.id } ?? 0
+        return Set(ShiftShuffle.keyboards(current: index, count: settings.profiles.count, recent: recentIndices,
+                                          range: settings.shiftShuffleRange).map { settings.profiles[$0].id })
+    }
+    /// The keyboard a Shift tap moves to: the next one, or with a shift shuffle range the
+    /// next of that many most recently used keyboards (see ShiftShuffle).
     var nextProfile: KeyboardProfile {
-        let index = settings.profiles.firstIndex { $0.id == profile.id } ?? -1
-        return settings.profiles[(index + 1) % settings.profiles.count]
+        let index = settings.profiles.firstIndex { $0.id == profile.id } ?? 0
+        return settings.profiles[ShiftShuffle.next(after: index, count: settings.profiles.count,
+                                                   recent: recentIndices, range: settings.shiftShuffleRange)]
     }
     func selectPreviousKeyboard() {
         edit {
             let index = settings.profiles.firstIndex { $0.id == profile.id } ?? 0
-            select(settings.profiles[(index - 1 + settings.profiles.count) % settings.profiles.count])
+            select(settings.profiles[ShiftShuffle.previous(before: index, count: settings.profiles.count,
+                                                           recent: recentIndices, range: settings.shiftShuffleRange)])
         }
     }
     private func selectNextKeyboard() { select(nextProfile) }
     private func select(_ next: KeyboardProfile) {
         finishActiveComposition()
+        remember(next)
         defaults.set(next.id.uuidString, forKey: Self.activeKey)
         profile = next
         engine = Self.engine(for: next)

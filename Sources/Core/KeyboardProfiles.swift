@@ -6,6 +6,9 @@ final class KeyboardProfiles {
     private struct State: Codable {
         var profiles: [KeyboardProfile]
         var activeID: UUID
+        /// Keyboards in the order they were last used, most recent first, for the
+        /// shift shuffle range (see ShiftShuffle). Absent in older saves.
+        var recentIDs: [UUID]?
     }
     private let listKey = "keyboardProfiles.languages.v1"
     private let defaults: UserDefaults
@@ -13,6 +16,8 @@ final class KeyboardProfiles {
     private var state: State
     var profiles: [KeyboardProfile] { state.profiles }
     var active: KeyboardProfile { state.profiles.first { $0.id == state.activeID } ?? state.profiles[0] }
+    /// Keyboards most recently used first.
+    var recent: [KeyboardProfile] { (state.recentIDs ?? []).compactMap { id in state.profiles.first { $0.id == id } } }
     var hasOpenedSetup: Bool {
         get { defaults.bool(forKey: "hasOpenedSetup") }
         set { defaults.set(newValue, forKey: "hasOpenedSetup") }
@@ -35,10 +40,18 @@ final class KeyboardProfiles {
         }
         defaults.set(true, forKey: listKey)
     }
-    /// A left Shift tap moves to the next keyboard, wrapping to the first.
-    func selectNext() {
+    /// A left Shift tap moves to the next keyboard, wrapping to the first. With a shift
+    /// shuffle range, only among that many most recently used keyboards (see ShiftShuffle).
+    func selectNext(range: Int = ShiftShuffle.defaultRange) {
         guard let index = state.profiles.firstIndex(where: { $0.id == state.activeID }) else { return }
-        select(state.profiles[(index + 1) % state.profiles.count].id)
+        let recent = (state.recentIDs ?? []).compactMap { id in state.profiles.firstIndex { $0.id == id } }
+        select(state.profiles[ShiftShuffle.next(after: index, count: state.profiles.count, recent: recent, range: range)].id)
+    }
+    /// The keyboards a Shift tap can reach with this shift shuffle range (0: all), for the keyboard picker.
+    func shiftRangeIDs(range: Int) -> Set<UUID> {
+        let index = state.profiles.firstIndex { $0.id == state.activeID } ?? 0
+        let recent = (state.recentIDs ?? []).compactMap { id in state.profiles.firstIndex { $0.id == id } }
+        return Set(ShiftShuffle.keyboards(current: index, count: state.profiles.count, recent: recent, range: range).map { state.profiles[$0].id })
     }
     func setLanguage(_ language: KeyboardLanguage, for id: UUID) {
         guard let index = state.profiles.firstIndex(where: { $0.id == id }) else { return }
@@ -68,6 +81,7 @@ final class KeyboardProfiles {
             }
         }
         if let text = value["activeID"] as? String, let id = UUID(uuidString: text), state.profiles.contains(where: { $0.id == id }) {
+            if id != state.activeID { remember(id) }
             state.activeID = id
         } else if !state.profiles.contains(where: { $0.id == state.activeID }) { state.activeID = state.profiles[0].id }
         save()
@@ -84,12 +98,18 @@ final class KeyboardProfiles {
         guard state.profiles.count > 1 else { return }
         state.profiles.removeAll { $0.id == id }
         if state.activeID == id { state.activeID = state.profiles[0].id }
+        state.recentIDs?.removeAll { $0 == id }
         save()
     }
     func select(_ id: UUID) {
         guard state.profiles.contains(where: { $0.id == id }) else { return }
+        if id != state.activeID { remember(id) }
         state.activeID = id
         save()
+    }
+    private func remember(_ id: UUID) {
+        // Older saves start their history with the keyboard in use.
+        state.recentIDs = ShiftShuffle.remember(id, in: state.recentIDs ?? [state.activeID])
     }
     func update(_ id: UUID, language: KeyboardLanguage? = nil, input: InputType? = nil, output: OutputType? = nil,
                 inputMode: InputMode? = nil, showVirtualKeyboard: Bool? = nil, suggestionsEnabled: Bool? = nil) {

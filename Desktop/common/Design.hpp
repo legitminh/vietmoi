@@ -35,6 +35,8 @@ inline constexpr Copy copy[] = {
     {"roundHelp", "âm đầu → âm đệm + âm chính → âm cuối → thanh, rồi dấu cách. quốc ngữ chuyển âm tiết hoàn chỉnh sang cách viết chuẩn; phần chưa xong giữ nguyên dạng phiên âm.", "initial → onglide + core vowel → final → tone, then a space. quốc ngữ converts completed words to standard vietnamese; unfinished text stays phonetic.", "声母 → 介音 + 主元音 → 韵尾 → 声调，然后空格。quốc ngữ 会把完整的词转换为标准越南语；未完成的部分保持拼音形式。"},
     {"shiftLimit", "thời gian nhấn shift trái", "left shift tap limit", "左 shift 轻点时限"},
     {"shiftLimitHelp", "chạm riêng để chuyển sang bàn phím tiếp theo. giữ hoặc dùng cùng phím khác để dùng shift bình thường.", "tap alone to switch to the next keyboard. hold or use with another key for normal shift.", "单独轻点切换到下一个键盘。按住或与其他键一起使用即为普通 shift。"},
+    {"shiftShuffleRange", "số bàn phím shift chuyển qua", "shift shuffle range", "shift 切换范围"},
+    {"shiftShuffleRangeHelp", "một lần nhấn shift chỉ chuyển giữa từng ấy bàn phím bạn dùng gần đây nhất. 0 là tất cả bàn phím.", "a shift tap only moves among this many of your most recently used keyboards. 0 means every keyboard.", "轻点 shift 只在最近使用的这么多个键盘之间切换。0 表示所有键盘。"},
     {"shiftLimitError", "nhập từ 0,01 đến 5 giây. giá trị cũ vẫn được giữ.", "enter 0.01–5 seconds. your previous value was kept.", "请输入 0.01–5 秒。已保留之前的值。"},
     {"seconds", "giây", "seconds", "秒"},
     {"reset", "đặt lại", "reset", "重置"},
