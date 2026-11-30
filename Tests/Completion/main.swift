@@ -26,6 +26,22 @@ expect(VietnamesePredictionEngine.suggestions(context: "ab3x", prefix: "x").isEm
 expect(!VietnamesePredictionEngine.suggestions(context: "3 ", prefix: "").isEmpty, "A space after the number brings suggestions back")
 expect(!VietnamesePredictionEngine.suggestions(context: "3 ", prefix: "x").isEmpty, "A new word after the number is suggested")
 expect(!VietnamesePredictionEngine.suggestions(context: "chúc mừng ", prefix: "").isEmpty, "Next-word suggestions still show after a word")
+// Simple prediction: one-syllable completions always come before phrases, and they
+// come from real syllables, so "ch" offers ào and ỉ instead of "o tôi" and "úc mừng".
+let ch = VietnamesePredictionEngine.suggestions(context: "ch", prefix: "ch", limit: 9).map(\.suffix)
+expect(ch.count == 9 && ch.allSatisfy { !$0.contains(" ") }, "Typing ch fills the bar with one-syllable completions")
+expect(ch.contains("ào") && ch.contains("ỉ"), "Typing ch offers chào and chỉ")
+for prefix in ["ch", "s", "ng", "x", "tr", "đ", "nh", "c"] {
+    let ranked = VietnamesePredictionEngine.suggestions(context: prefix, prefix: prefix, limit: 16).map(\.suffix)
+    let firstPhrase = ranked.firstIndex { $0.contains(" ") } ?? ranked.count
+    expect(!ranked[firstPhrase...].contains { !$0.contains(" ") }, "No phrase ranks above a one-syllable completion after \(prefix)")
+}
+for syllable in VietnameseSyllables.byFrequency {
+    expect(!syllable.isEmpty && !syllable.contains(" ") && syllable == syllable.lowercased(), "Each listed syllable is one lowercase word")
+}
+expect(VietnamesePredictionEngine.suggestions(context: "x", prefix: "x").first?.suffix == "in", "x still offers xin first")
+let wish = VietnamesePredictionEngine.suggestions(context: "chúc mừng s", prefix: "s", limit: 60).map(\.suffix)
+expect(wish.first == "inh" && wish.contains("inh nhật"), "Context lifts sinh first after chúc mừng, and the phrase follows the syllables")
 expect(WordInProgress.canComplete("\u{201C}xin") && WordInProgress.canComplete("don't") && WordInProgress.canComplete(""), "Quotes, apostrophes and an empty word still allow suggestions")
 expect(!WordInProgress.canComplete("a.b") && !WordInProgress.canComplete("x/") && !WordInProgress.canComplete("１"), "Punctuation inside a word and full-width digits stop suggestions")
 expect(EnglishCompletion.steady(shown: ["y", "re"], fresh: ["re", "m", "y"]) == ["y", "re", "m"], "Shown English suggestions keep their slots when fresh ones arrive")
