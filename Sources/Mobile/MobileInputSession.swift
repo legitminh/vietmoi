@@ -350,7 +350,7 @@ extension MobileTextDocument {
             EnglishCompletion.suffixes(context: context, complete: complete)
         }, whenAlive { (self: MobileInputSession, values: [String]) in
             guard self.predictionKey == key else { return }
-            self.cachedSuggestions = values
+            self.cachedSuggestions = EnglishCompletion.steady(shown: self.cachedSuggestions, fresh: values)
             self.onChange?()
         })
     }
