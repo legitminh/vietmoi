@@ -8,20 +8,41 @@ import os
 @objc(VietMoiInputController)
 final class VietMoiInputController: IMKInputController {
     private let session = InputSession()
+    /// Whether the session has been activated for this client. It is held back while the
+    /// app's own window has focus (see `ownWindowFocused`) and started on the first key
+    /// that arrives from another app.
+    private var sessionActive = false
+    /// The settings window and its testing ground live in this same process. Every question
+    /// to such a client (its bundle id, the caret, the selection) is a round trip to the main
+    /// thread that is busy asking it, so each one stalled until InputMethodKit gave up, about
+    /// two seconds per key or focus change. The page types with its own engine, so keys there
+    /// pass straight through without asking the client anything. The app is active only while
+    /// one of its own windows has focus (the guide panel never activates it), and reading that
+    /// needs no round trip.
+    private var ownWindowFocused: Bool { NSApp.isActive }
+    private func startSession(_ sender: Any!) -> Bool {
+        if ownWindowFocused { return false }
+        if !sessionActive { sessionActive = true; session.activateServer(sender) }
+        return true
+    }
+
     override func recognizedEvents(_ sender: Any!) -> Int { session.recognizedEvents(sender) }
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
-        session.activateServer(sender)
+        _ = startSession(sender)
     }
     override func deactivateServer(_ sender: Any!) {
-        session.deactivateServer(sender)
+        if sessionActive { sessionActive = false; session.deactivateServer(sender) }
         super.deactivateServer(sender)
     }
-    override func commitComposition(_ sender: Any!) { session.commitComposition(sender) }
+    override func commitComposition(_ sender: Any!) { if sessionActive { session.commitComposition(sender) } }
     override func hidePalettes() { session.hidePalettes() }
-    override func handle(_ event: NSEvent!, client sender: Any!) -> Bool { session.handle(event, client: sender) }
+    override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
+        guard startSession(sender) else { return false }
+        return session.handle(event, client: sender)
+    }
     override func didCommand(by selector: Selector!, client sender: Any!) -> Bool {
-        guard let selector = selector else { return false }
+        guard let selector = selector, startSession(sender) else { return false }
         return session.command(selector, client: sender)
     }
     override func composedString(_ sender: Any!) -> Any! { session.compositionText }
@@ -29,7 +50,8 @@ final class VietMoiInputController: IMKInputController {
     override func mouseDown(onCharacterIndex index: Int, coordinate point: NSPoint,
                             withModifier flags: Int, continueTracking keepTracking: UnsafeMutablePointer<ObjCBool>!,
                             client sender: Any!) -> Bool {
-        session.mouseDown(onCharacterIndex: index, coordinate: point, withModifier: flags, continueTracking: keepTracking, client: sender)
+        guard sessionActive, !ownWindowFocused else { return false }
+        return session.mouseDown(onCharacterIndex: index, coordinate: point, withModifier: flags, continueTracking: keepTracking, client: sender)
     }
 }
 
