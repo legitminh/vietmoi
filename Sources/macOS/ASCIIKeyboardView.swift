@@ -2,7 +2,7 @@ import AppKit
 
 final class ASCIIKeyboardView: NSView {
     private var cards: [(ASCIIKey, ThemedSurface, NSTextField)] = []
-    init(frame frameRect: NSRect) {
+    override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         let rows = ASCIIKeyboardLayout.guideRows
         let unit = frameRect.width / 10
