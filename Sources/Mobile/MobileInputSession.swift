@@ -15,9 +15,11 @@ import Foundation
     func deleteBackward()
     func moveCursor(by offset: Int)
     func moveCursorVertically(by lines: Int)
+    func beginCursorMovement()
 }
 
 extension MobileTextDocument {
+    func beginCursorMovement() {}
     func moveCursorVertically(by lines: Int) {
         let offset = KeyboardCursorMovement.verticalOffset(before: beforeInput ?? "", after: afterInput ?? "", lines: lines)
         if offset != 0 { moveCursor(by: offset) }
@@ -261,6 +263,7 @@ extension MobileTextDocument {
             finishActiveComposition()
             recentCommit = nil; adaptiveTail = nil
         }
+        document.beginCursorMovement()
     }
     func moveCursor(by offset: Int) {
         guard offset != 0 else { return }
