@@ -86,6 +86,7 @@ extension MobileTextDocument {
     var output: OutputType { profile.language == .vietnamese ? engine.outputType : profile.outputType }
     var input: InputType { profile.isLiteral ? .asciiPlus : profile.inputType }
     var rows: [[ASCIIKey]] {
+        if !ascii && input != .grid4x8 && engine.inputMode == .vni { return [ASCIIKeyboardLayout.digitRow] + ASCIIKeyboardLayout.guideRows }
         guard input == .grid4x8 && !ascii else { return ASCIIKeyboardLayout.guideRows }
         return stride(from: 0, to: GridKey.all.count, by: 8).map { start in
             GridKey.all[start..<start+8].map { ASCIIKey(label: $0.keyCode == 56 ? "Shift" : $0.label, keyCode: $0.keyCode) }
@@ -256,6 +257,11 @@ extension MobileTextDocument {
                 if !engine.isPending { begin() }
                 if index != 31 && engine.phase != .tone { componentCases.append(letterCase) }
                 apply(engine.press(index))
+            } else if engine.isTyped, ASCIIPlusMapping.bindings(for: engine.phase, inventory: engine.inventory, keymap: engine.keymap)[key.keyCode] != nil,
+                      let typedKey = letterCase.apply(key.label).first {
+                // Telex/VNI keep each key's own case, so the engine places it.
+                if !engine.isPending { begin() }
+                apply(engine.type(typedKey))
             } else if let choice = ASCIIPlusMapping.bindings(for: engine.phase, inventory: engine.inventory, keymap: engine.keymap)[key.keyCode] {
                 if !engine.isPending { begin() }
                 if engine.phase != .tone { componentCases.append(letterCase) }
@@ -495,7 +501,7 @@ extension MobileTextDocument {
         switch effect {
         case .marked(let text):
             guard !text.isEmpty || marked else { return }
-            compositionParts = engine.components.enumerated().map { index, choice in
+            compositionParts = engine.isTyped ? [text] : engine.components.enumerated().map { index, choice in
                 if index == 0 { return engine.inventory.initials[choice] }
                 if index == 1 { return engine.inventory.vowelAtoms[choice].label }
                 return engine.inventory.finals[choice]
@@ -505,7 +511,8 @@ extension MobileTextDocument {
             marked = true
             expected = origin?.inserting(visible)
         case .commit(let rawText):
-            if keyboardLanguage == .vietnamese, let basis = engine.lastCommittedBasis {
+            if keyboardLanguage == .vietnamese, engine.isTyped { compositionParts = [rawText] }
+            else if keyboardLanguage == .vietnamese, let basis = engine.lastCommittedBasis {
                 if engine.outputType == .quocNgu { compositionParts = StandardVietnamese.parts(basis) }
                 else {
                     let rendered = basis.sieuviet()

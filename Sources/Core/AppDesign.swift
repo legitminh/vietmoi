@@ -2,7 +2,7 @@
 import Foundation
 
 enum AppDesign {
-    static let name = "siêu việt"
+    static let name = "siêo việt"
     static let keyRadius: Double = 4
     static let panelRadius: Double = 8
     static let borderWidth: Double = 1

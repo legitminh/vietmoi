@@ -6,12 +6,12 @@
 
 namespace sv {
 // settings.conf, version 4: one `keyboard=` line per managed keyboard, in Shift
-// order, with the same values as every other siêu việt app:
-//   keyboard=<id>,<vi|en>,<ascii+|grid4x8|qwerty>,<input mode: sieuviet|quốc ngữ>,<sieuviet|quốc ngữ|literal>,<adaptive punctuation: 1|0>,<name>
+// order, with the same values as every other siêo việt app:
+//   keyboard=<id>,<vi|en>,<ascii+|grid4x8|qwerty>,<input mode: sieuviet|quốc ngữ|telex|VNI>,<sieuviet|quốc ngữ|literal>,<adaptive punctuation: 1|0>,<name>
 //   active=<id>
 //   shiftShuffleRange=<0–99, optional: recently used keyboards a Shift tap cycles over; 0 is all>
 // Version 3 lines have no adaptive field (on); version 2 lines also have no input
-// mode (siêu việt). Version 1 snapshots (input=, output=) load as [that keyboard, English].
+// mode (siêo việt). Version 1 snapshots (input=, output=) load as [that keyboard, English].
 inline Keyboard parseKeyboard(const std::string &value, int version = 4) {
     Keyboard result; std::string fields[6]; size_t start = 0;
     const int count = version >= 4 ? 6 : version >= 3 ? 5 : 4;
@@ -25,7 +25,7 @@ inline Keyboard parseKeyboard(const std::string &value, int version = 4) {
     result.id = fields[0]; result.name = value.substr(start);
     result.language = fields[1] == "en" ? "en" : "vi";
     result.input = !result.literal() && fields[2] == "grid4x8" ? 1 : 0;
-    result.mode = !result.literal() && mode == "quốc ngữ" ? 1 : 0;
+    result.mode = result.literal() ? 0 : mode == "quốc ngữ" ? 1 : mode == "telex" ? 2 : mode == "VNI" ? 3 : 0;
     result.output = !result.literal() && output == "quốc ngữ" ? 1 : 0;
     result.adaptive = count < 6 || fields[5] != "0";
     return result;
@@ -33,7 +33,7 @@ inline Keyboard parseKeyboard(const std::string &value, int version = 4) {
 inline std::string formatKeyboard(const Keyboard &keyboard) {
     if (keyboard.literal()) return keyboard.id + ",en,qwerty,sieuviet,literal,1," + keyboard.name;
     return keyboard.id + ",vi," + (keyboard.input == 1 ? "grid4x8" : "ascii+") + "," +
-           (keyboard.mode == 1 ? "quốc ngữ" : "sieuviet") + "," +
+           (keyboard.mode == 1 ? "quốc ngữ" : keyboard.mode == 2 ? "telex" : keyboard.mode == 3 ? "VNI" : "sieuviet") + "," +
            (keyboard.output == 1 ? "quốc ngữ" : "sieuviet") + "," + (keyboard.adaptive ? "1" : "0") + "," + keyboard.name;
 }
 inline Settings parseSettings(std::istream &file) {

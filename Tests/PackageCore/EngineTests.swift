@@ -16,7 +16,7 @@ final class EngineTests: XCTestCase {
         for (keys, sieuviet, standard) in [
             ("msed", "má ", "má "), ("mlnd", "muốn ", "muốn "),
             ("rwos", "răo ", "rau "), ("frej", "fở ", "phở "),
-            ("xaqs", "xoong ", "xoong "), ("imoj", "khwỉo ", "khuỷu ")
+            ("xaas", "xoong ", "xoong "), ("imoj", "khwỉo ", "khuỷu ")
         ] {
             for (output, expected) in [(SieuvietEngine.Output.sieuviet, sieuviet), (.quocNgu, standard)] {
                 let effect = try type(keys, output: output)
@@ -28,7 +28,7 @@ final class EngineTests: XCTestCase {
 
     func testPhasePreviewsAndRoundUndo() throws {
         let engine = SieuvietEngine(output: .quocNgu)
-        for (key, preview, phase): (Character, String, Int32) in [("q", "ng", 1), ("e", "ngiê", 2), ("q", "ngiêng", 3)] {
+        for (key, preview, phase): (Character, String, Int32) in [("a", "ng", 1), ("e", "ngiê", 2), ("a", "ngiêng", 3)] {
             let effect = try engine.dispatch(.key, argument: usage(key))
             XCTAssertEqual(effect.kind, .marked)
             XCTAssertEqual(effect.text, preview)
@@ -54,12 +54,12 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(engine.effect, effect)
         try engine.dispatch(.toggleASCII)
         XCTAssertFalse(engine.ascii)
-        XCTAssertEqual(try engine.dispatch(.key, argument: usage("a")).kind, .none)
+        XCTAssertEqual(try engine.dispatch(.key, argument: usage("c")).kind, .none, "c has no initial: k covers it")
         XCTAssertEqual(engine.phase, 0)
         XCTAssertThrowsError(try engine.dispatch(.key, argument: 0x33))
         XCTAssertThrowsError(try engine.dispatch(.component, argument: -1))
         XCTAssertThrowsError(try engine.dispatch(.component, argument: Int32.max))
-        XCTAssertEqual(try engine.dispatch(.key, argument: usage("e")).kind, .marked)
+        XCTAssertEqual(try engine.dispatch(.key, argument: usage("o")).kind, .marked)
         XCTAssertEqual(engine.preview, "")
         XCTAssertEqual(try engine.dispatch(.space).text, " ", "Empty onset still allows a space")
         XCTAssertEqual(try engine.dispatch(.clear).kind, .deleteCycle, "Host must verify any deletion")
@@ -68,7 +68,7 @@ final class EngineTests: XCTestCase {
     func testGuideAndInstanceIsolation() throws {
         let first = SieuvietEngine()
         let second = SieuvietEngine(output: .quocNgu)
-        XCTAssertEqual(first.label(forHIDUsage: usage("e")), "∅")
+        XCTAssertEqual(first.label(forHIDUsage: usage("o")), "∅")
         XCTAssertNil(first.label(forHIDUsage: 0x33))
         XCTAssertNil(first.label(forHIDUsage: Int32.max))
         try first.dispatch(.key, argument: usage("m"))
@@ -160,7 +160,7 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(engine.wantsKey(usage: 4, inputType: -1))
         XCTAssertThrowsError(try engine.dispatchKey(usage: 4, inputType: 2))
         XCTAssertThrowsError(try engine.dispatchKey(usage: 0x33, inputType: 0))
-        for (hid, expected): (Int32, String) in [(usage("r"), "m"), (0x20, "ma"), (0x1e, "ma"), (0x1f, "má ")] {
+        for (hid, expected): (Int32, String) in [(usage("e"), "m"), (0x20, "ma"), (0x1e, "ma"), (0x1f, "má ")] {
             XCTAssertTrue(engine.wantsKey(usage: hid, inputType: 1))
             XCTAssertEqual(try engine.dispatchKey(usage: hid, inputType: 1).text, expected)
         }

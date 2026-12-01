@@ -78,12 +78,12 @@ int main(int argc, char **argv) {
         { std::istringstream file("version=2\nlanguage=en\nactive=B\nkeyboard=A,vi,grid4x8,quốc ngữ,Grid, phở\nkeyboard=B,en,qwerty,literal,English\nkeyboard=C,vi,ascii+,sieuviet,Mine\n");
           auto settings = sv::parseSettings(file);
           check(settings.keyboards.size() == 3 && settings.keyboards[0].name == "Grid, phở" && settings.keyboards[0].input == 1 && settings.keyboards[0].output == 1, "version 2 list");
-          check(settings.keyboards[0].mode == 0 && settings.keyboards[2].mode == 0, "version 2 keyboards spell with siêu việt input");
+          check(settings.keyboards[0].mode == 0 && settings.keyboards[2].mode == 0, "version 2 keyboards spell with siêo việt input");
           check(sv::formatSettings(settings) == "version=4\nlanguage=en\nactive=B\nkeyboard=A,vi,grid4x8,sieuviet,quốc ngữ,1,Grid, phở\nkeyboard=B,en,qwerty,sieuviet,literal,1,English\nkeyboard=C,vi,ascii+,sieuviet,sieuviet,1,Mine\n", "version 2 upgrades to version 4");
           Document doc; sv::Session session(core, doc, settings);
           check(session.keyboard().id == "B" && session.ascii(), "active keyboard opens");
           tap(session); check(session.keyboard().id == "C" && !session.ascii(), "tap moves to the next keyboard");
-          type(session,"msed"); check(doc.text == "má ", "third keyboard types ASCII+ siêu việt");
+          type(session,"msed"); check(doc.text == "má ", "third keyboard types ASCII+ siêo việt");
           tap(session); check(session.keyboard().id == "A", "tap wraps to the first keyboard");
           type(session,"r312"); check(doc.text == "má má ", "grid keyboard types quốc ngữ");
           sv::Session reopened(core, doc, settings, "C"); check(reopened.keyboard().id == "C", "adapter keeps its keyboard across focus");
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
           std::istringstream again(sv::formatSettings(settings)); check(sv::parseSettings(again) == settings, "version 3 round trip");
           Document doc; sv::Session session(core, doc, settings);
           type(session,"qlcd"); check(doc.text == "quốc ", "quốc ngữ input mode types quốc ngữ spelling");
-          tap(session); type(session,"zses"); check(doc.text == "quốc za ", "quốc ngữ input reaches siêu việt output"); }
+          tap(session); type(session,"zses"); check(doc.text == "quốc za ", "quốc ngữ input reaches siêo việt output"); }
         { std::istringstream file("version=4\nlanguage=vi\nactive=P\nkeyboard=P,vi,ascii+,sieuviet,quốc ngữ,1,On\nkeyboard=O,vi,ascii+,sieuviet,quốc ngữ,0,Off, too\n");
           auto settings = sv::parseSettings(file);
           check(settings.keyboards.size() == 2 && settings.keyboards[0].adaptive && !settings.keyboards[1].adaptive && settings.keyboards[1].name == "Off, too", "version 4 adaptive punctuation");

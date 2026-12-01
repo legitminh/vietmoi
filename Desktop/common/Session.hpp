@@ -9,8 +9,8 @@
 
 namespace sv {
 // One managed keyboard. Vietnamese keyboards choose an input layout (0 ASCII+,
-// 1 grid4x8), an input mode (0 siêu việt, 1 quốc ngữ: what the keys spell) and an
-// output (0 siêu việt, 1 quốc ngữ); English keyboards type literally. `adaptive`:
+// 1 grid4x8), an input mode (0 siêo việt, 1 quốc ngữ, 2 Telex, 3 VNI: what the keys spell) and an
+// output (0 siêo việt, 1 quốc ngữ); English keyboards type literally. `adaptive`:
 // a phrase mark after a block replaces its automatic space (AdaptivePunctuation).
 struct Keyboard {
     std::string id, name, language = "vi"; int input = 0; int output = 0; int mode = 0; bool adaptive = true;

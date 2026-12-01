@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""siêu việt for Linux: hosts the shared app UI (intro, keyboard list, testing
+"""siêo việt for Linux: hosts the shared app UI (intro, keyboard list, testing
 ground) and keeps settings.conf, which the IBus and Fcitx engines read, in step
 with it. No typing is stored."""
 import json
@@ -20,7 +20,7 @@ catalog = json.loads((share / 'sieuviet/design.json').read_text())
 web_root = Path(os.environ.get('SIEUVIET_WEB_ROOT', share / 'sieuviet/WebApp')).resolve()
 path = Path(os.environ.get('SIEUVIET_CONFIG_FILE', Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'sieuviet/settings.conf'))
 inputs = {'vi': ['ascii+', 'grid4x8'], 'en': ['qwerty']}
-modes = {'vi': ['sieuviet', 'quốc ngữ'], 'en': ['sieuviet']}
+modes = {'vi': ['sieuviet', 'quốc ngữ', 'telex', 'VNI'], 'en': ['sieuviet']}
 outputs = {'vi': ['sieuviet', 'quốc ngữ'], 'en': ['literal']}
 
 

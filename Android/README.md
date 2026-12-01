@@ -1,6 +1,6 @@
 **Tiếng Việt** · [English](README.en.md)
 
-# siêu việt cho Android
+# siêo việt cho Android
 
 Bàn phím hệ thống, ứng dụng cài đặt và ô gõ thử cho Android 10 trở lên (API 29). APK dùng chung bộ xử lý Swift, không sao chép bảng âm sang Kotlin. Có bản phổ dụng cho ARM64 và x86_64.
 
@@ -8,8 +8,8 @@ Bàn phím hệ thống, ứng dụng cài đặt và ô gõ thử cho Android 1
 
 1. Tải `android-universal-debug.apk` từ [GitHub Releases](https://github.com/legitminh/vietmoi/releases).
 2. Mở tệp. Nếu Android hỏi, cho phép cài ứng dụng từ nguồn tải này rồi xác nhận cài. Đây là APK ký phát triển, không phải bản cửa hàng.
-3. Mở **siêu việt**, chọn **Bật bàn phím** và bật siêu việt trong cài đặt bàn phím Android.
-4. Quay lại ứng dụng, chọn **Chọn bàn phím → siêu việt**. Chạm ô gõ thử để kiểm tra.
+3. Mở **siêo việt**, chọn **Bật bàn phím** và bật siêo việt trong cài đặt bàn phím Android.
+4. Quay lại ứng dụng, chọn **Chọn bàn phím → siêo việt**. Chạm ô gõ thử để kiểm tra.
 
 Không cần tài khoản Google hoặc dịch vụ trả phí để dùng bản cài cục bộ. Nếu chữ ký của bản đang cài khác với APK tải về, Android không cho cập nhật trực tiếp; xuất/ghi lại cài đặt bạn cần trước khi tự quyết định gỡ bản cũ. Không cần gỡ khi chữ ký khớp.
 
@@ -27,7 +27,7 @@ Bảng âm chính có 24 lựa chọn: oo ở a, wê ở n, wi ở m; âm cuối
 
 ## Cài đặt và ngôn ngữ
 
-Trong ứng dụng, chọn bố cục **ascii+ / grid4x8**, cách viết **siêu việt / quốc ngữ** và **Tiếng Việt / English**. Tiếng Việt là mặc định; ngôn ngữ được lưu, không đổi các lựa chọn gõ. Cài đặt mới được bộ gõ đọc khi kích hoạt; từ đang ghép giữ cấu hình đã bắt đầu.
+Trong ứng dụng, chọn bố cục **ascii+ / grid4x8**, cách viết **siêo việt / quốc ngữ** và **Tiếng Việt / English**. Tiếng Việt là mặc định; ngôn ngữ được lưu, không đổi các lựa chọn gõ. Cài đặt mới được bộ gõ đọc khi kích hoạt; từ đang ghép giữ cấu hình đã bắt đầu.
 
 Ứng dụng và tiến trình bàn phím tách nhau. Chỉ ứng dụng ghi bản cài đặt nguyên tử; bàn phím dùng bản trong bộ nhớ lúc gõ. Không có quyền Internet, phân tích sử dụng hay lịch sử gõ thường trực. Giao diện theo chế độ sáng/tối của hệ thống.
 

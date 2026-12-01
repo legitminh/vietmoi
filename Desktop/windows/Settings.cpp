@@ -2,7 +2,7 @@
 #include "Design.hpp"
 #include <random>
 
-// The managed keyboard list, the same as every other siêu việt app: each keyboard
+// The managed keyboard list, the same as every other siêo việt app: each keyboard
 // has a language with its own inputs and outputs, and a left Shift tap moves to
 // the next keyboard. Every change is saved at once.
 namespace {
@@ -44,16 +44,16 @@ void fill(int selection) {
     SendMessageW(list,LB_RESETCONTENT,0,0);
     for (auto &keyboard : settings.keyboards) {
         auto row = displayName(keyboard) + (keyboard.id == settings.active ? "  ✓ " + sv::design::text("selected",settings.language) : "");
-        row += keyboard.literal() ? "  · English" : std::string("  · ") + (keyboard.input ? "grid4x8" : "ASCII+") + " · " + (keyboard.mode ? "quốc ngữ" : "siêu việt") + " → " + (keyboard.output ? "quốc ngữ" : "siêu việt");
+        row += keyboard.literal() ? "  · English" : std::string("  · ") + (keyboard.input ? "grid4x8" : "ASCII+") + " · " + (keyboard.mode == 1 ? "quốc ngữ" : keyboard.mode == 2 ? "Telex" : keyboard.mode == 3 ? "VNI" : "siêo việt") + " → " + (keyboard.output ? "quốc ngữ" : "siêo việt");
         SendMessageW(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(sv::wide(row).c_str()));
     }
     selection = std::min<int>(selection,static_cast<int>(settings.keyboards.size()) - 1);
     SendMessageW(list,LB_SETCURSEL,selection,0);
     auto &keyboard = settings.keyboards[selection];
     combo(languageBox,{L"Tiếng Việt",L"English"},keyboard.literal());
-    if (keyboard.literal()) { combo(inputBox,{L"QWERTY"},0); combo(modeBox,{L"siêu việt"},0); combo(outputBox,{text("literalOutput")},0); }
-    else { combo(inputBox,{L"ASCII+",L"grid4x8"},keyboard.input); combo(modeBox,{L"siêu việt",L"quốc ngữ"},keyboard.mode);
-           combo(outputBox,{L"siêu việt",L"quốc ngữ"},keyboard.output); }
+    if (keyboard.literal()) { combo(inputBox,{L"QWERTY"},0); combo(modeBox,{L"siêo việt"},0); combo(outputBox,{text("literalOutput")},0); }
+    else { combo(inputBox,{L"ASCII+",L"grid4x8"},keyboard.input); combo(modeBox,{L"siêo việt",L"quốc ngữ",L"Telex",L"VNI"},keyboard.mode);
+           combo(outputBox,{L"siêo việt",L"quốc ngữ"},keyboard.output); }
     EnableWindow(inputBox,!keyboard.literal()); EnableWindow(modeBox,!keyboard.literal()); EnableWindow(outputBox,!keyboard.literal());
     SetWindowTextW(adaptiveBox,text("adaptivePunctuation").c_str());
     SendMessageW(adaptiveBox,BM_SETCHECK,!keyboard.literal() && keyboard.adaptive ? BST_CHECKED : BST_UNCHECKED,0);
@@ -143,7 +143,7 @@ LRESULT CALLBACK procedure(HWND window, UINT event, WPARAM w, LPARAM l) {
             const auto value=static_cast<int>(SendMessageW(reinterpret_cast<HWND>(l),CB_GETCURSEL,0,0));
             if (id==Language) { keyboard.language=value==1?"en":"vi"; if (keyboard.literal()) { keyboard.input=0; keyboard.mode=0; keyboard.output=0; } }
             else if (id==Input) keyboard.input=value==1;
-            else if (id==Mode) keyboard.mode=value==1;
+            else if (id==Mode) keyboard.mode=value >= 0 && value <= 3 ? value : 0;
             else if (id==Output) keyboard.output=value==1;
             else if (id==Interface) settings.language=value==1?"en":value==2?"zh":"vi";
             save(); fill(selected()); return 0;
@@ -157,7 +157,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
     CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     WNDCLASSW klass{};klass.lpfnWndProc=procedure;klass.hInstance=instance;klass.lpszClassName=L"SieuvietSettings";
     klass.hCursor=LoadCursorW(nullptr,IDC_ARROW);klass.hbrBackground=reinterpret_cast<HBRUSH>(COLOR_WINDOW+1);RegisterClassW(&klass);
-    auto window=CreateWindowW(klass.lpszClassName,L"siêu việt",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,570,900,nullptr,nullptr,instance,nullptr);
+    auto window=CreateWindowW(klass.lpszClassName,L"siêo việt",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,570,900,nullptr,nullptr,instance,nullptr);
     if (!window) return 1;
     ShowWindow(window,SW_SHOW);MSG event;
     while (GetMessageW(&event,nullptr,0,0)>0) { if (!IsDialogMessageW(window,&event)) { TranslateMessage(&event);DispatchMessageW(&event); } }

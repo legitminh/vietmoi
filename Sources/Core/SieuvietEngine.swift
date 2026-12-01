@@ -4,7 +4,7 @@ import Foundation
 /// selection, and applying effects. Call each instance serially on its owner thread.
 /// This is not yet the capability-aware document session described in CROSS_PLATFORM.md.
 public final class SieuvietEngine {
-    public enum Input: Int32 { case sieuviet = 0, quocNgu = 1 }
+    public enum Input: Int32 { case sieuviet = 0, quocNgu = 1, telex = 2, vni = 3 }
     public enum Output: Int32 { case sieuviet = 0, quocNgu = 1 }
     public enum EffectKind: Int32 { case none = 0, marked = 1, commit = 2, cancel = 3, deleteCycle = 4 }
     public struct Effect: Equatable {
@@ -39,7 +39,8 @@ public final class SieuvietEngine {
     }
 
     public init(output: Output = .sieuviet, input: Input = .sieuviet) {
-        engine = KeyboardEngine(outputType: output == .quocNgu ? .quocNgu : .sieuviet, inputMode: input == .quocNgu ? .quocNgu : .sieuviet)
+        let mode: InputMode = [.sieuviet: .sieuviet, .quocNgu: .quocNgu, .telex: .telex, .vni: .vni][input]!
+        engine = KeyboardEngine(outputType: output == .quocNgu ? .quocNgu : .sieuviet, inputMode: mode)
     }
 
     /// Returns a mode-toggle gesture; callers dispatch .toggleASCII through their

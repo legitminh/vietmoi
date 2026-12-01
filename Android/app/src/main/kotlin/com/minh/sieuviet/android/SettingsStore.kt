@@ -6,8 +6,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
+/** Input mode names by `mode` index, as the shared settings store them. */
+private val modeNames = listOf("sieuviet", "quốc ngữ", "telex", "VNI")
+
 /** One managed keyboard: its language decides the allowed input layouts, input modes and outputs.
- *  `mode` is what the keys spell: 0 siêu việt's own choices, 1 quốc ngữ's. */
+ *  `mode` is what the keys spell: 0 siêo việt's own choices, 1 quốc ngữ's, 2 Telex, 3 VNI. */
 data class KeyboardProfile(val id: String, val name: String, val language: String = "vi",
                            val input: Int = 0, val output: Int = 0, val showVirtualKeyboard: Boolean = true,
                            val mode: Int = 0, val adaptive: Boolean = true) {
@@ -15,7 +18,7 @@ data class KeyboardProfile(val id: String, val name: String, val language: Strin
     val literal: Boolean get() = language == "en"
     fun toJson(): JSONObject = JSONObject().put("id", id).put("name", name).put("language", if (literal) "en" else "vi")
         .put("inputType", if (literal) "qwerty" else if (input == 1) "grid4x8" else "ascii+")
-        .put("inputMode", if (!literal && mode == 1) "quốc ngữ" else "sieuviet")
+        .put("inputMode", if (literal) "sieuviet" else modeNames.getOrElse(mode) { "sieuviet" })
         .put("outputType", if (literal) "literal" else if (output == 1) "quốc ngữ" else "sieuviet")
         .put("showVirtualKeyboard", showVirtualKeyboard)
         .put("adaptivePunctuation", adaptive)
@@ -26,7 +29,7 @@ data class KeyboardProfile(val id: String, val name: String, val language: Strin
                 if (!english && data.optString("inputType") == "grid4x8") 1 else 0,
                 if (!english && data.optString("outputType") == "quốc ngữ") 1 else 0,
                 data.optBoolean("showVirtualKeyboard", true),
-                if (!english && data.optString("inputMode") == "quốc ngữ") 1 else 0,
+                if (english) 0 else modeNames.indexOf(data.optString("inputMode")).coerceAtLeast(0),
                 data.optBoolean("adaptivePunctuation", true))
         }
     }

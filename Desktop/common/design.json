@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "siêu việt",
+    "name": "siêo việt",
     "fontFamily": "monospace",
     "keyRadius": 4,
     "panelRadius": 8,
@@ -246,19 +246,19 @@
       "zh": "隐藏并继续输入"
     },
     "reopenHelp": {
-      "vi": "mở siêu việt trong applications để cài đặt.",
-      "en": "open siêu việt in applications for settings.",
-      "zh": "在“应用程序”中打开 siêu việt 进行设置。"
+      "vi": "mở siêo việt trong applications để cài đặt.",
+      "en": "open siêo việt in applications for settings.",
+      "zh": "在“应用程序”中打开 siêo việt 进行设置。"
     },
     "hideApp": {
-      "vi": "ẩn siêu việt",
-      "en": "hide siêu việt",
-      "zh": "隐藏 siêu việt"
+      "vi": "ẩn siêo việt",
+      "en": "hide siêo việt",
+      "zh": "隐藏 siêo việt"
     },
     "quitApp": {
-      "vi": "thoát siêu việt",
-      "en": "quit siêu việt",
-      "zh": "退出 siêu việt"
+      "vi": "thoát siêo việt",
+      "en": "quit siêo việt",
+      "zh": "退出 siêo việt"
     },
     "tryKeyboard": {
       "vi": "thử bàn phím",
@@ -266,9 +266,9 @@
       "zh": "试用键盘"
     },
     "tryApp": {
-      "vi": "thử siêu việt",
-      "en": "try siêu việt",
-      "zh": "试用 siêu việt"
+      "vi": "thử siêo việt",
+      "en": "try siêo việt",
+      "zh": "试用 siêo việt"
     },
     "systemKeyboard": {
       "vi": "bàn phím hệ thống",
@@ -291,14 +291,14 @@
       "zh": "清除"
     },
     "useOtherApps": {
-      "vi": "dùng siêu việt trong ứng dụng khác",
-      "en": "use siêu việt in other apps",
-      "zh": "在其他应用中使用 siêu việt"
+      "vi": "dùng siêo việt trong ứng dụng khác",
+      "en": "use siêo việt in other apps",
+      "zh": "在其他应用中使用 siêo việt"
     },
     "iosEnableHelp": {
-      "vi": "1. mở cài đặt → cài đặt chung → bàn phím → bàn phím.\n2. chọn thêm bàn phím mới và chọn siêu việt.\n3. trong ô nhập, giữ phím địa cầu và chọn siêu việt.\n\nchọn bố cục và cách viết trong cài đặt của ứng dụng. không cần quyền truy cập đầy đủ.",
-      "en": "1. open settings → general → keyboard → keyboards.\n2. tap add new keyboard and choose siêu việt.\n3. in a text field, hold the globe key and choose siêu việt.\n\nchoose input and output in the app’s settings. full access is not required.",
-      "zh": "1. 打开“设置”→“通用”→“键盘”→“键盘”。\n2. 轻点“添加新键盘”，选择 siêu việt。\n3. 在文本框中按住地球键，选择 siêu việt。\n\n在应用的设置中选择输入和输出。无需“完全访问”。"
+      "vi": "1. mở cài đặt → cài đặt chung → bàn phím → bàn phím.\n2. chọn thêm bàn phím mới và chọn siêo việt.\n3. trong ô nhập, giữ phím địa cầu và chọn siêo việt.\n\nchọn bố cục và cách viết trong cài đặt của ứng dụng. không cần quyền truy cập đầy đủ.",
+      "en": "1. open settings → general → keyboard → keyboards.\n2. tap add new keyboard and choose siêo việt.\n3. in a text field, hold the globe key and choose siêo việt.\n\nchoose input and output in the app’s settings. full access is not required.",
+      "zh": "1. 打开“设置”→“通用”→“键盘”→“键盘”。\n2. 轻点“添加新键盘”，选择 siêo việt。\n3. 在文本框中按住地球键，选择 siêo việt。\n\n在应用的设置中选择输入和输出。无需“完全访问”。"
     },
     "openSettings": {
       "vi": "mở cài đặt",
@@ -331,9 +331,9 @@
       "zh": "声母 → 元音 → 韵尾 → 声调\n输入 má：选择 m → a → ∅ → sắc。输入 phở（quốc ngữ 输出）：选择 f → ơ → ∅ → hỏi。"
     },
     "androidEnableHelp": {
-      "vi": "bật siêu việt trong cài đặt android, rồi chọn làm bàn phím. bàn phím hoạt động ngoại tuyến.",
-      "en": "enable siêu việt in android settings, then select it as your keyboard. it works offline.",
-      "zh": "在 android 设置中启用 siêu việt，然后将其选为键盘。可离线使用。"
+      "vi": "bật siêo việt trong cài đặt android, rồi chọn làm bàn phím. bàn phím hoạt động ngoại tuyến.",
+      "en": "enable siêo việt in android settings, then select it as your keyboard. it works offline.",
+      "zh": "在 android 设置中启用 siêo việt，然后将其选为键盘。可离线使用。"
     },
     "iosSettingsHelp": {
       "vi": "bàn phím đọc lựa chọn đã lưu khi mở. không cần quyền truy cập đầy đủ.",
@@ -456,9 +456,9 @@
       "zh": "已保存。返回文本框后生效。"
     },
     "windowsPracticeHelp": {
-      "vi": "chọn siêu việt bằng win+space, rồi gõ thử tại đây:",
-      "en": "select siêu việt with win+space, then type here:",
-      "zh": "按 win+space 选择 siêu việt，然后在这里输入："
+      "vi": "chọn siêo việt bằng win+space, rồi gõ thử tại đây:",
+      "en": "select siêo việt with win+space, then type here:",
+      "zh": "按 win+space 选择 siêo việt，然后在这里输入："
     },
     "unmappedKeyHelp": {
       "vi": "chọn phím được tô sáng, hoặc nhấn riêng shift để gõ ascii.",
@@ -491,9 +491,9 @@
       "zh": "启动：{path}"
     },
     "installMacHelp": {
-      "vi": "thêm siêu việt trong cài đặt hệ thống → bàn phím → nhập văn bản → sửa → +. tìm siêu việt hoặc tiếng việt.",
-      "en": "add siêu việt in system settings → keyboard → text input → edit → +. search for siêu việt or vietnamese.",
-      "zh": "在“系统设置”→“键盘”→“文字输入”→“编辑”→“+”中添加 siêu việt。搜索 siêu việt 或 vietnamese。"
+      "vi": "thêm siêo việt trong cài đặt hệ thống → bàn phím → nhập văn bản → sửa → +. tìm siêo việt hoặc tiếng việt.",
+      "en": "add siêo việt in system settings → keyboard → text input → edit → +. search for siêo việt or vietnamese.",
+      "zh": "在“系统设置”→“键盘”→“文字输入”→“编辑”→“+”中添加 siêo việt。搜索 siêo việt 或 vietnamese。"
     },
     "installMacLogin": {
       "vi": "nếu chưa thấy bàn phím, hãy đăng xuất rồi đăng nhập lại để macos làm mới danh sách bộ gõ.",
@@ -501,9 +501,9 @@
       "zh": "如果列表中没有该键盘，请注销后重新登录，让 macos 刷新输入法列表。"
     },
     "installMacVerified": {
-      "vi": "đã xác minh siêu việt đang chạy, pid {pid}, mã bản dựng {fingerprint}.",
-      "en": "verified running siêu việt, pid {pid}, build fingerprint {fingerprint}.",
-      "zh": "已确认 siêu việt 正在运行，pid {pid}，构建指纹 {fingerprint}。"
+      "vi": "đã xác minh siêo việt đang chạy, pid {pid}, mã bản dựng {fingerprint}.",
+      "en": "verified running siêo việt, pid {pid}, build fingerprint {fingerprint}.",
+      "zh": "已确认 siêo việt 正在运行，pid {pid}，构建指纹 {fingerprint}。"
     },
     "installMacNotRunning": {
       "vi": "đã xác minh gói ứng dụng đã cài, nhưng chưa khởi chạy được tiến trình macos mới.",
@@ -551,14 +551,14 @@
       "zh": "tsf 注册失败。请检查管理员权限，以及 powershell 与安装包的架构是否一致。"
     },
     "installWindowsRegistered": {
-      "vi": "đã đăng ký. chọn siêu việt bằng win+space. mở SieuvietSettings.exe để cài đặt và gõ thử. dùng -Language en để xem hướng dẫn cài bằng tiếng anh.",
-      "en": "registered. select siêu việt with win+space. open SieuvietSettings.exe for settings and practice. use -Language vi for vietnamese installation messages.",
-      "zh": "已注册。按 win+space 选择 siêu việt。打开 SieuvietSettings.exe 进行设置和练习。使用 -Language vi 显示越南语安装信息。"
+      "vi": "đã đăng ký. chọn siêo việt bằng win+space. mở SieuvietSettings.exe để cài đặt và gõ thử. dùng -Language en để xem hướng dẫn cài bằng tiếng anh.",
+      "en": "registered. select siêo việt with win+space. open SieuvietSettings.exe for settings and practice. use -Language vi for vietnamese installation messages.",
+      "zh": "已注册。按 win+space 选择 siêo việt。打开 SieuvietSettings.exe 进行设置和练习。使用 -Language vi 显示越南语安装信息。"
     },
     "installWindowsRemoved": {
-      "vi": "đã gỡ đăng ký siêu việt. cài đặt cá nhân vẫn được giữ.",
-      "en": "siêu việt registration was removed. personal settings were preserved.",
-      "zh": "已移除 siêu việt 注册。个人设置已保留。"
+      "vi": "đã gỡ đăng ký siêo việt. cài đặt cá nhân vẫn được giữ.",
+      "en": "siêo việt registration was removed. personal settings were preserved.",
+      "zh": "已移除 siêo việt 注册。个人设置已保留。"
     },
     "keyboardLanguage": {
       "vi": "ngôn ngữ",

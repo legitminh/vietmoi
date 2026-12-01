@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(dir=ROOT/'build') as directory:
         try:
             for _ in range(100):
                 if process.poll() is not None: raise AssertionError('Settings exited before showing its window')
-                result=subprocess.run(['xdotool','search','--name','^siêu việt$'],capture_output=True,text=True)
+                result=subprocess.run(['xdotool','search','--name','^siêo việt$'],capture_output=True,text=True)
                 if result.returncode==0: break
                 time.sleep(.05)
             else: raise AssertionError('Settings window did not appear')

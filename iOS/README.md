@@ -1,6 +1,6 @@
 **Tiếng Việt** · [English](README.en.md)
 
-# siêu việt cho iPhone và iPad
+# siêo việt cho iPhone và iPad
 
 Ứng dụng và tiện ích bàn phím dùng chung bộ xử lý với macOS và Android. Yêu cầu iOS/iPadOS 16 trở lên; bộ kiểm tra giao diện dành cho nhà phát triển cần iOS 17 trở lên.
 
@@ -20,7 +20,7 @@ Tài khoản Apple miễn phí có thể cài phát triển trên thiết bị c
 
 ## Bật bàn phím hệ thống
 
-Mở **Cài đặt → Cài đặt chung → Bàn phím → Bàn phím → Thêm bàn phím mới → siêu việt**. Trong ô nhập, giữ phím địa cầu và chọn siêu việt. Để **Quyền truy cập đầy đủ** ở trạng thái tắt.
+Mở **Cài đặt → Cài đặt chung → Bàn phím → Bàn phím → Thêm bàn phím mới → siêo việt**. Trong ô nhập, giữ phím địa cầu và chọn siêo việt. Để **Quyền truy cập đầy đủ** ở trạng thái tắt.
 
 Ứng dụng có ô gõ thử tích hợp và một ô dùng bàn phím hệ thống để thử tiện ích thật. Nút **Bật bàn phím** nhắc lại các bước trên. iOS dùng bàn phím Apple trong ô mật khẩu, một số ô điện thoại hoặc ứng dụng không cho phép bàn phím bên thứ ba.
 
@@ -38,7 +38,7 @@ Chọn **âm đầu → âm đệm + âm chính → âm cuối → thanh**. ∅ 
 
 ## Cài đặt và ngôn ngữ
 
-Mở ứng dụng → **Cài đặt** để chọn chế độ nhập **siêu việt / quốc ngữ**, cách viết **siêu việt / quốc ngữ**, hoặc **Tiếng Việt / English**. Tiếng Việt là mặc định. Đổi ngôn ngữ không đổi âm, chế độ nhập hay cách viết.
+Mở ứng dụng → **Cài đặt** để chọn chế độ nhập **siêo việt / quốc ngữ**, cách viết **siêo việt / quốc ngữ**, hoặc **Tiếng Việt / English**. Tiếng Việt là mặc định. Đổi ngôn ngữ không đổi âm, chế độ nhập hay cách viết.
 
 Ứng dụng lưu một bản cài đặt nhỏ trong App Group. Tiện ích đọc khi kích hoạt, giữ cài đặt trong bộ nhớ khi gõ và không cần ứng dụng mở. Chế độ ASCII lưu trong vùng riêng của tiện ích. Không ghi nội dung bạn gõ, không phân tích sử dụng, không kết nối mạng và không cần Quyền truy cập đầy đủ.
 

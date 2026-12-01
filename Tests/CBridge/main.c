@@ -8,7 +8,12 @@ static unsigned checks;
     fprintf(stderr, "C ABI failure at line %d: %s\n", __LINE__, #condition); exit(1); \
 } } while (0)
 
-static int32_t usage(char key) { return key == ';' ? 0x33 : (int32_t)(key - 'a' + 4); }
+static int32_t usage(char key) {
+    if (key == ';') return 0x33;
+    if (key == '0') return 0x27;
+    if (key >= '1' && key <= '9') return (int32_t)(key - '1' + 0x1e);
+    return (int32_t)(key - 'a' + 4);
+}
 
 static void expect_text(sv_engine_t engine, const char *expected) {
     char buffer[128];
@@ -67,7 +72,7 @@ int main(void) {
     }
 
     /* Quốc ngữ input mode spells with quốc ngữ's choices, into either output. */
-    CHECK(sv_engine_create_with_input(SV_QUOC_NGU, 2) == NULL);
+    CHECK(sv_engine_create_with_input(SV_QUOC_NGU, 4) == NULL);
     CHECK(sv_engine_create_with_input(2, SV_INPUT_QUOC_NGU) == NULL);
     {
         sv_engine_t engine = sv_engine_create_with_input(SV_QUOC_NGU, SV_INPUT_QUOC_NGU);
@@ -84,12 +89,28 @@ int main(void) {
         sv_engine_destroy(engine);
     }
 
+    /* Telex and VNI type written Vietnamese, into either output. */
+    {
+        const struct { int32_t input, output; const char *keys, *text; } typed[] = {
+            { SV_INPUT_TELEX, SV_QUOC_NGU, "vieetj", "việt " }, { SV_INPUT_TELEX, SV_SIEUVIET, "quoocs", "kuốc " },
+            { SV_INPUT_VNI, SV_QUOC_NGU, "vie65t", "việt " }, { SV_INPUT_VNI, SV_SIEUVIET, "pho73", "fở " },
+        };
+        for (size_t i = 0; i < sizeof typed / sizeof typed[0]; ++i) {
+            sv_engine_t engine = sv_engine_create_with_input(typed[i].output, typed[i].input);
+            CHECK(engine);
+            for (const char *key = typed[i].keys; *key; ++key) CHECK(sv_engine_dispatch(engine, SV_KEY, usage(*key)) == 1);
+            CHECK(sv_engine_dispatch(engine, SV_SPACE, 0) == 2);
+            expect_text(engine, typed[i].text);
+            sv_engine_destroy(engine);
+        }
+    }
+
     word("msed", SV_SIEUVIET, "má ");
     word("mlnd", SV_QUOC_NGU, "muốn ");
     word("rwos", SV_SIEUVIET, "răo ");
     word("rwos", SV_QUOC_NGU, "rau ");
     word("frej", SV_QUOC_NGU, "phở ");
-    word("xaqs", SV_QUOC_NGU, "xoong ");
+    word("xaas", SV_QUOC_NGU, "xoong ");
 
     sv_engine_t first = sv_engine_create(SV_QUOC_NGU);
     sv_engine_t second = sv_engine_create(SV_SIEUVIET);
@@ -99,7 +120,7 @@ int main(void) {
     CHECK(sv_engine_wants_key(first, 0, 0x33) == 0);
     CHECK(sv_engine_dispatch_key(first, -1, 4) == SV_INVALID_ARGUMENT);
     CHECK(sv_engine_copy_guide(first, -1, NULL, 0) == SV_INVALID_ARGUMENT);
-    CHECK(sv_engine_dispatch_key(first, 1, usage('r')) == SV_MARKED);
+    CHECK(sv_engine_dispatch_key(first, 1, usage('e')) == SV_MARKED);
     CHECK(sv_engine_dispatch_key(first, 1, 0x20) == SV_MARKED);
     CHECK(sv_engine_dispatch_key(first, 1, 0x1e) == SV_MARKED);
     CHECK(sv_engine_dispatch_key(first, 1, 0x1f) == SV_COMMIT);
@@ -142,7 +163,7 @@ int main(void) {
     CHECK(sv_engine_dispatch(second, SV_KEY, usage('m')) == SV_MARKED);
     CHECK(sv_engine_dispatch(second, SV_BACKSPACE, 0) == SV_CANCELLED);
     CHECK(sv_engine_dispatch(second, SV_BACKSPACE, 0) == SV_NONE);
-    CHECK(sv_engine_dispatch(second, SV_KEY, usage('e')) == SV_MARKED);
+    CHECK(sv_engine_dispatch(second, SV_KEY, usage('o')) == SV_MARKED);
     CHECK(sv_engine_dispatch(second, SV_SPACE, 0) == SV_COMMIT);
     expect_text(second, " ");
     CHECK(sv_engine_dispatch(second, SV_CLEAR, 0) == SV_DELETE_CYCLE);

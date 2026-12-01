@@ -1,14 +1,14 @@
 [Tiếng Việt](README.md) · **English**
 
-# siêu việt for iPhone
+# siêo việt for iPhone
 
 Open [VietMobile.xcodeproj](VietMobile.xcodeproj) in Xcode. The VietMobile scheme
 builds an iPhone/iPad app and embeds its VietKeyboard custom keyboard extension.
 Deployment target: iOS 16 or newer. UI tests require iOS 17 or newer.
 
 The app opens a practice editor using the same touch keyboard as the extension.
-Open **Cài đặt** in the siêu việt app to choose the input mode (**siêu việt** or
-**quốc ngữ**), output (**siêu việt** or **quốc ngữ**), and interface language.
+Open **Cài đặt** in the siêo việt app to choose the input mode (**siêo việt** or
+**quốc ngữ**), output (**siêo việt** or **quốc ngữ**), and interface language.
 Vietnamese is the default; English is available for learners. The live keyboard
 has no configuration controls or instruction strip. The letter layout follows
 the Mac's aligned guide: a below q, semicolon below p, and the Shift mode switch
@@ -27,8 +27,8 @@ round's component.
 - Both modes retain the new final o (/w/), selected by the o position, and the 24-choice vowel map (oo on a, wê on n, wi on m).
 
 To use it in other apps, install the app, then open iPhone Settings → General →
-Keyboard → Keyboards → Add New Keyboard → **siêu việt**. In a text field, hold the
-system globe key and select siêu việt. The app's system-keyboard editor tab lets
+Keyboard → Keyboards → Add New Keyboard → **siêo việt**. In a text field, hold the
+system globe key and select siêo việt. The app's system-keyboard editor tab lets
 you test the installed extension separately from the built-in practice keyboard.
 The app's **Enable keyboard** button repeats these steps.
 

@@ -1,6 +1,6 @@
 [Tiếng Việt](README.md) · **English**
 
-# siêu việt for Android
+# siêo việt for Android
 
 Native Android app and system keyboard, with the original Swift engine compiled
 for ARM64 and x86_64. Minimum Android 10/API 29; compiled/targeted at API 36.
@@ -10,7 +10,7 @@ Other API levels and physical/OEM devices still need release qualification.
 ## Using the keyboard
 
 The app's **Thử bàn phím** screen uses the actual installed input method in a
-separate process. **Cài đặt** selects ascii+/grid4x8, siêu việt/quốc ngữ, and the
+separate process. **Cài đặt** selects ascii+/grid4x8, siêo việt/quốc ngữ, and the
 interface language. Vietnamese is the default; English is available for learners.
 There are no configuration pickers or instruction strips on the keyboard itself.
 

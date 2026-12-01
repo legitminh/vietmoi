@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-// The Mac app window hosts the shared siêu việt UI, opening on the keyboard list.
+// The Mac app window hosts the shared siêo việt UI, opening on the keyboard list.
 // Its testing ground types through the same engine as the input method.
 final class SettingsWindow: NSWindowController, NSWindowDelegate {
     static let shared = SettingsWindow()

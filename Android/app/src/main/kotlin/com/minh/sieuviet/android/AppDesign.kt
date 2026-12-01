@@ -2,7 +2,7 @@
 package com.minh.sieuviet.android
 
 object AppDesign {
-    const val name = "siêu việt"
+    const val name = "siêo việt"
     const val keyRadius = 4
     const val panelRadius = 8
     const val borderWidth = 1

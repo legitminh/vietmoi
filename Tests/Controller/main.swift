@@ -113,7 +113,7 @@ let controller = InputSession(showGuide: false, profileProvider: { persistentASC
     return handled
 }
 func expect(_ value: Bool, _ message: String) { checks += 1; if !value { fatalError(message) } }
-func ma() { for key: UInt16 in [15,20,18,18] { press(key) } }
+func ma() { for key: UInt16 in [14,20,18,18] { press(key) } }
 ma()
 expect(document.text == "ma ", "native controller must commit ma")
 press(46)
@@ -127,12 +127,12 @@ ma()
 controller.commitComposition(document)
 press(46)
 expect(document.text == "", "empty host boundary must preserve recent-cycle deletion")
-press(15); press(20); press(18); press(51)
+press(14); press(20); press(18); press(51)
 expect(document.text == "ma", "Backspace undoes the final while retaining the combined vowel")
 press(53)
 expect(document.text == "", "Escape must cancel partial marked text")
 document.text = "keep"; document.selection = NSRange(location: 0, length: 4)
-press(15); press(53)
+press(14); press(53)
 expect(document.text == "keep", "cancelling replacement must restore selected text")
 document.selection = NSRange(location: 4, length: 0)
 ma()
@@ -151,7 +151,7 @@ expect(document.text == "mma keepma ", "Shift must return to Vietnamese mode")
 document.text = ""; document.selection = NSRange(location: 0, length: 0)
 document.mark = NSRange(location: NSNotFound, length: 0)
 controller.activateServer(document)
-press(15)
+press(14)
 document.mark = NSRange(location: 40, length: 1)
 // The cached range is only a reported value: restore it before the mock's replacement operation.
 // Validate the selection-based movement decision directly by issuing an unused vowel key first.
@@ -183,7 +183,7 @@ asciiKeys("mees")
 expect(document.text == "má miê ", "ASCII+ e selects the combined bare iê nucleus")
 press(46)
 testProfile.inputType = .grid4x8
-press(15); press(20); press(18); press(18)
+press(14); press(20); press(18); press(18)
 expect(document.text == "má miê ma ", "changing input type cancels partial input and applies the new physical map")
 testProfile.inputType = .asciiPlus
 press(56, flags: .shift, type: .flagsChanged); press(56, type: .flagsChanged)
@@ -243,7 +243,7 @@ let gridPassThrough = asciiPassThrough.filter { ![18,19,20,21,23,22,26,28].conta
 for (key, characters) in gridPassThrough { hostKey(key, characters) }
 let gridHostText = gridPassThrough.map(\.1).joined()
 expect(document.text == asciiHostText + ".ma,m" + gridHostText, "grid4x8 passes keys outside its physical input grid")
-press(15)
+press(14)
 hostKey(47, ".")
 expect(document.text == asciiHostText + ".ma,m" + gridHostText + "m.", "Host punctuation preserves an unfinished grid syllable before insertion")
 testProfile.inputType = .asciiPlus
@@ -257,8 +257,8 @@ asciiKeys("iuesaeas")
 expect(document.text == "tay khuya nghiêng ", "Standard output handles uia and ngh while separating syllables")
 asciiKeys("msej")
 expect(document.text == "tay khuya nghiêng mả ", "Standard hỏi attaches to the main vowel")
-asciiKeys("chej")
-expect(document.text == "tay khuya nghiêng mả quả ", "Completed c + w + a is spelled quả")
+asciiKeys("khej")
+expect(document.text == "tay khuya nghiêng mả quả ", "Completed k + w + a is spelled quả")
 asciiKeys("bbis")
 expect(document.text == "tay khuya nghiêng mả quả buây ", "Rounded b + â + i preserves its initial in buây")
 asciiKeys("bzis")
@@ -284,14 +284,14 @@ asciiKeys("msej")
 expect(document.text == "tay khuya nghiêng mả ", "Changing output cancels partial standard text and preserves Sieuviet output")
 testProfile.outputType = .quocNgu
 testProfile.inputType = .grid4x8
-press(15); press(20); press(18); press(19)
+press(14); press(20); press(18); press(19)
 expect(document.text == "tay khuya nghiêng mả má ", "Grid input also uses the selected standard formatter")
 press(56, flags: .shift, type: .flagsChanged); press(56, type: .flagsChanged)
 press(18, characters: "1")
 expect(document.text == "tay khuya nghiêng mả má 1", "Literal ASCII bypasses standard syllable formatting and spacing")
 document.selection = NSRange(location: 0, length: 3)
 press(56, flags: .shift, type: .flagsChanged); press(56, type: .flagsChanged)
-press(15); press(19); press(18); press(53)
+press(14); press(19); press(18); press(53)
 expect(document.text == "tay khuya nghiêng mả má 1", "Cancelling a standard replacement restores the selected text")
 
 // Shift+Backspace removes the preceding alphabetic cycle, spaces after it, and
@@ -614,7 +614,7 @@ for layout: InputType in [.asciiPlus, .grid4x8] {
     freshShiftTest()
     testProfile.inputType = layout
     controller.activateServer(document)
-    let initial: UInt16 = layout == .asciiPlus ? 46 : 15
+    let initial: UInt16 = layout == .asciiPlus ? 46 : 14
     press(initial)
     expect(press(49, characters: " ") && document.text == "m ", "m + Space keeps the initial and inserts exactly one space")
     expect(document.mark.location == NSNotFound, "Space ends the composition")

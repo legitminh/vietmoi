@@ -25,13 +25,13 @@
     "zh": "tsf 注册失败。请检查管理员权限，以及 powershell 与安装包的架构是否一致。"
   },
   "installWindowsRegistered": {
-    "vi": "đã đăng ký. chọn siêu việt bằng win+space. mở SieuvietSettings.exe để cài đặt và gõ thử. dùng -Language en để xem hướng dẫn cài bằng tiếng anh.",
-    "en": "registered. select siêu việt with win+space. open SieuvietSettings.exe for settings and practice. use -Language vi for vietnamese installation messages.",
-    "zh": "已注册。按 win+space 选择 siêu việt。打开 SieuvietSettings.exe 进行设置和练习。使用 -Language vi 显示越南语安装信息。"
+    "vi": "đã đăng ký. chọn siêo việt bằng win+space. mở SieuvietSettings.exe để cài đặt và gõ thử. dùng -Language en để xem hướng dẫn cài bằng tiếng anh.",
+    "en": "registered. select siêo việt with win+space. open SieuvietSettings.exe for settings and practice. use -Language vi for vietnamese installation messages.",
+    "zh": "已注册。按 win+space 选择 siêo việt。打开 SieuvietSettings.exe 进行设置和练习。使用 -Language vi 显示越南语安装信息。"
   },
   "installWindowsRemoved": {
-    "vi": "đã gỡ đăng ký siêu việt. cài đặt cá nhân vẫn được giữ.",
-    "en": "siêu việt registration was removed. personal settings were preserved.",
-    "zh": "已移除 siêu việt 注册。个人设置已保留。"
+    "vi": "đã gỡ đăng ký siêo việt. cài đặt cá nhân vẫn được giữ.",
+    "en": "siêo việt registration was removed. personal settings were preserved.",
+    "zh": "已移除 siêo việt 注册。个人设置已保留。"
   }
 }

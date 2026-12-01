@@ -88,17 +88,27 @@ extension KeyboardLanguage: Codable {
 }
 #endif
 
-// How ASCII+ keys spell Vietnamese: by sound (siêu việt) or by quốc ngữ letters.
+// How keys spell Vietnamese: by sound (siêo việt) or by quốc ngữ letters, one
+// choice per round; or freely typed written Vietnamese with Telex or VNI. Every
+// mode writes into either output.
 enum InputMode: String, CaseIterable {
-    case sieuviet, quocNgu = "quốc ngữ"
-    var inventory: VietnamesePhoneticInventory { self == .sieuviet ? .sieuviet : .quocNgu }
+    case sieuviet, quocNgu = "quốc ngữ", telex, vni = "VNI"
+    var inventory: VietnamesePhoneticInventory {
+        switch self {
+        case .sieuviet: return .sieuviet
+        case .quocNgu: return .quocNgu
+        case .telex: return .typed(.telex)
+        case .vni: return .typed(.vni)
+        }
+    }
     var keymap: ASCIIPlusKeymap { self == .sieuviet ? .sieuviet : .quocNgu }
+    var typedMethod: TypedMethod? { self == .telex ? .telex : self == .vni ? .vni : nil }
 }
 
 #if !hasFeature(Embedded)
 extension InputMode: Codable {}
 extension InputMode {
-    var displayName: String { self == .sieuviet ? AppDesign.name : rawValue }
+    var displayName: String { self == .sieuviet ? AppDesign.name : self == .telex ? "Telex" : rawValue }
 }
 #endif
 
