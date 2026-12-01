@@ -173,7 +173,7 @@ MVP decisions: Swift core for a single-platform prototype; no external runtime. 
 
 ## Version 0.15.0 — multilingual completion and mobile response
 
-- [x] Reconcile the newer siêu việt source and branding with multilingual profiles.
+- [x] Reconcile the newer siêo việt source and branding with multilingual profiles.
 - [x] Select keyboard language before language-specific input/output choices.
 - [x] Persist independent completion toggles and run suggestions in the background.
 - [x] Use neutral keys, gapless hit regions, larger press previews, and slide selection.

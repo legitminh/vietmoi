@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-// The iOS app hosts the shared siêu việt UI, opening on the keyboard list. The
+// The iOS app hosts the shared siêo việt UI, opening on the keyboard list. The
 // keyboard extension reads the saved list each time it opens.
 final class SharedAppViewController: UIViewController {
     private let store = MobileSettingsStore()

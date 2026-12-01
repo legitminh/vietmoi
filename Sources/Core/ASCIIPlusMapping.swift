@@ -10,7 +10,7 @@ struct ASCIIPlusKeymap: Equatable {
     var finals: [String: String]
 
     static let sieuviet = ASCIIPlusKeymap(
-        initials: ["b":"b", "c":"c", "j":"ch", "y":"d", "d":"đ", "g":"g", "z":"z",
+        initials: ["b":"b", "j":"ch", "y":"d", "d":"đ", "g":"g", "z":"z",
                    "h":"h", "k":"k", "i":"kh", "l":"l", "m":"m", "n":"n", "a":"ng",
                    "w":"nh", "p":"p", "f":"f", "r":"r", "s":"s", "t":"t", "u":"th",
                    "e":"tr", "v":"v", "x":"x", "q":"q", "o":""],
@@ -27,7 +27,7 @@ struct ASCIIPlusKeymap: Equatable {
 
     static let quocNgu: ASCIIPlusKeymap = {
         var value = Self.sieuviet
-        value.initials["z"] = "gi"; value.initials["f"] = "ph"
+        value.initials["z"] = "gi"; value.initials["f"] = "ph"; value.initials["c"] = "c"
         value.vowels = Dictionary(uniqueKeysWithValues:
             [("a","oo"), ("q","yê"), ("w","ă"), ("s","a"), ("z","â"), ("e","ia"),
              ("d","e"), ("x","ê"), ("r","ơ"), ("f","o"), ("c","ô"), ("t","ư"), ("g","u"),
@@ -123,6 +123,12 @@ extension ASCIIPlusKeymap: Codable {
                 for key in Self.version7Finals.keys where saved[key] == nil { finals.removeValue(forKey: key) }
                 for (key, atom) in saved where Self.version7Finals[key] != atom { finals[key] = atom }
             }
+            if version <= 8 {
+                // Initial c was removed; k covers /k/. Drop the default c key and
+                // keep custom positions working by moving them to k.
+                if initials["c"] == "c" { initials.removeValue(forKey: "c") }
+                initials = initials.mapValues { $0 == "c" ? "k" : $0 }
+            }
         } else {
             // The old second/third rounds selected different kinds of atom. Reset
             // those to the new layout; retain actual initial/final custom overrides.
@@ -147,7 +153,7 @@ extension ASCIIPlusKeymap: Codable {
     }
     func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
-        try values.encode(8, forKey: .version)
+        try values.encode(9, forKey: .version)
         try values.encode(initials, forKey: .initials)
         try values.encode(vowels, forKey: .vowels)
         try values.encode(tones, forKey: .tones)
@@ -160,6 +166,10 @@ enum ASCIIPlusMapping {
     // US physical-position aliases, independent of a platform's numeric key codes.
     static func logicalBindings(for phase: Phase, inventory: VietnamesePhoneticInventory = .sieuviet,
                                 keymap: ASCIIPlusKeymap = .sieuviet) -> [String: Int] {
+        if let method = inventory.inputMode.typedMethod {
+            // Telex and VNI type each letter (and VNI digit) as itself, in every phase.
+            return Dictionary(uniqueKeysWithValues: TypedKeys.alphabet(method).enumerated().map { ($0.element, $0.offset) })
+        }
         switch phase {
         case .initial: return keymap.initials.compactMapValues { inventory.initials.firstIndex(of: $0) }
         case .onglideCoreVowel:

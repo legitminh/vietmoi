@@ -59,6 +59,8 @@ enum ASCIIKeyboardLayout {
         result[2].insert(ASCIIKey(label: "Shift", keyCode: 56), at: 0)
         return result
     }()
+    /// The number row, shown above the guide for VNI, whose marks are digits.
+    static let digitRow: [ASCIIKey] = rows.flatMap { $0 }.filter { $0.label.count == 1 && ("0"..."9").contains($0.label) }
     static let keys = rows.flatMap { $0 }
     static let keyCodesByLabel: [String: UInt16] = Dictionary(
         keys.filter { $0.label.count == 1 }.map { ($0.label, $0.keyCode) },

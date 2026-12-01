@@ -360,7 +360,11 @@ final class InputSession {
                 refresh(sender, message: AppCopy.text("unmappedKeyHelp"))
                 return true
             }
-            effect = engine.selectComponent(value)
+            if engine.isTyped, let key = engine.componentLabel(value) {
+                // Telex/VNI keep the typed case.
+                let upper = event.modifierFlags.contains(.shift) != event.modifierFlags.contains(.capsLock)
+                effect = engine.type(Character(upper ? key.uppercased() : key))
+            } else { effect = engine.selectComponent(value) }
         } else {
             let index = GridKey.index(keyCode: event.keyCode)!
             guard index != 24 else {

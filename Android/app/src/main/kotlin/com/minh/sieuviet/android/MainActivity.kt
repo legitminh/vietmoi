@@ -12,7 +12,7 @@ import android.webkit.WebViewClient
 import org.json.JSONObject
 
 /**
- * The app hosts the shared siêu việt UI (assets/WebApp, built from sieuviet.site): the intro,
+ * The app hosts the shared siêo việt UI (assets/WebApp, built from sieuviet.site): the intro,
  * the managed keyboard list and the testing ground. The IME reads the saved list when it opens.
  */
 class MainActivity : Activity() {

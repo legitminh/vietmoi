@@ -10,10 +10,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "SieuvietCore", path: "Sources/Core",
-                exclude: ["KeyboardPreferences.swift", "KeyboardProfiles.swift"],
-                sources: ["AppCopy.swift", "AppDesign.swift", "ASCIIKeyboardLayout.swift", "ASCIIPlusMapping.swift",
-                          "KeyboardProfile.swift", "KeyboardEngine.swift", "PhoneticBasis.swift",
-                          "PredictionEngine.swift", "AdaptivePunctuation.swift", "SuggestionNumberKeys.swift", "StandardVietnamese.swift", "SieuvietEngine.swift", "ShiftTapDetector.swift"]),
+                exclude: ["KeyboardPreferences.swift", "KeyboardProfiles.swift"]),
         .target(name: "SieuvietCABI", path: "Sources/CABI", publicHeadersPath: "include"),
         .target(name: "SieuvietBridge", dependencies: ["SieuvietCore", "SieuvietCABI"],
                 path: "Sources/Bridge"),

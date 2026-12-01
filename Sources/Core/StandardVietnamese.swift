@@ -15,7 +15,9 @@ enum StandardVietnamese {
         var onset = basis.initial == "f" ? "ph" : basis.initial == "z" ? "gi" : basis.initial
         let rounded = basis.onglide == "w"
         let qu = rounded && ["c", "k"].contains(onset)
-        let quCore = onset == "k" && basis.coreVowel == "uô" && !rounded
+        // k + uô is written cuô (của, cuộc, cuối), except the common quốc: kuốc.
+        let quoc = ["c", "k"].contains(onset) && !rounded && basis.coreVowel == "uô"
+            && basis.final == "c" && basis.tone == .sac
         let core = basis.coreVowel
         var vowel = core
         var coda = basis.final
@@ -57,7 +59,7 @@ enum StandardVietnamese {
         if rounded {
             glide = qu || !["a", "ă", "e"].contains(core) ? "u" : "o"
         } else { glide = basis.onglide }
-        if qu || quCore { onset = "q" }
+        if qu || quoc { onset = "q" }
         else {
             let front = (glide + vowel).first.map { "eêiy".contains($0) } ?? false
             if onset == "ng", front { onset = "ngh" }

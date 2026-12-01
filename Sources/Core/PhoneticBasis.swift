@@ -15,7 +15,8 @@ extension VietnameseVowelAtom: Codable {}
 
 struct VietnamesePhoneticInventory: Equatable {
     var inputMode: InputMode = .sieuviet
-    var initials = ["b", "c", "ch", "d", "đ", "g", "z", "h", "k", "kh", "l", "m",
+    // Sieuviet has no initial c: k is /k/ and quốc ngữ chooses c or k by context.
+    var initials = ["b", "ch", "d", "đ", "g", "z", "h", "k", "kh", "l", "m",
                     "n", "ng", "nh", "p", "f", "r", "s", "t", "th", "tr", "v", "x", "q", ""]
     var onglides = ["", "w"]
     var coreVowels = ["a", "ă", "â", "e", "ê", "i", "o", "ơ", "ô", "u", "ư", "iê", "ươ", "uô", "oo"]
@@ -41,6 +42,12 @@ struct VietnamesePhoneticInventory: Equatable {
     // Character offsets within a core atom. Tone never attaches to on/offglides.
     var toneAnchors = ["iê": 1, "ươ": 1, "uô": 1, "oo": 1]
     static let sieuviet = VietnamesePhoneticInventory()
+    /// Telex and VNI read written quốc ngữ; this inventory only names the mode.
+    static func typed(_ method: TypedMethod) -> VietnamesePhoneticInventory {
+        var value = quocNgu
+        value.inputMode = method == .telex ? .telex : .vni
+        return value
+    }
     static let quocNgu: VietnamesePhoneticInventory = {
         var value = VietnamesePhoneticInventory()
         value.inputMode = .quocNgu
@@ -60,9 +67,9 @@ struct VietnamesePhoneticInventory: Equatable {
         var glide = translated.hasPrefix("w") ? "w" : ""
         var core = glide.isEmpty ? translated : String(translated.dropFirst())
         if core == "a" && ["u", "y"].contains(final) { core = "ă" }
-        // Written k is the front-vowel spelling of /c/. Written q carries /w/;
-        // uô already supplies u, so do not add a second glide there.
-        let onset = ["ph":"f", "gi":"z", "k":"c", "q":"k"][initial] ?? initial
+        // Written c, k and q are all /k/, stored as Sieuviet k. Written q carries /w/;
+        // uô already supplies u, so do not add a second glide there (quốc is kuốc).
+        let onset = ["ph":"f", "gi":"z", "c":"k", "q":"k"][initial] ?? initial
         if initial == "q" && core != "uô" { glide = "w" }
         return VietnamesePhoneticBasis(initial: onset, onglide: glide, coreVowel: core, tone: tone,
             final: final == "u" ? "o" : final == "y" ? "i" : final,

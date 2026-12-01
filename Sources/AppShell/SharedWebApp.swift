@@ -1,7 +1,7 @@
 import Foundation
 import WebKit
 
-// Every app hosts the same siêu việt UI (Resources/WebApp, built from sieuviet.site):
+// Every app hosts the same siêo việt UI (Resources/WebApp, built from sieuviet.site):
 // the intro, the managed keyboard list and the testing ground. The page reads the
 // native keyboard list at start, posts each change back, and receives updates made
 // elsewhere, such as a Shift tap in the input method.

@@ -34,7 +34,7 @@ trap 'rm -rf "$STAGING_ROOT"' EXIT
 mkdir -p "$HOME/Library/Input Methods"
 # Stop only this input method during an update; never restart system services.
 /usr/bin/pkill -x VietMoi 2>/dev/null || true
-# Update the bundle in place: moving or deleting it makes macOS drop siêu việt
+# Update the bundle in place: moving or deleting it makes macOS drop siêo việt
 # from the enabled input sources. --delete removes files left from older builds,
 # which would otherwise break the code signature.
 if [ -d "$DESTINATION" ]; then
@@ -50,11 +50,12 @@ elif [ "$WAS_ENABLED" = true ]; then
   "$PROJECT_ROOT/build/input-source" enable > /dev/null
 fi
 mkdir -p "$HOME/Applications"
-LAUNCHER="$HOME/Applications/siêu việt.app"
+LAUNCHER="$HOME/Applications/siêo việt.app"
 LEGACY_LAUNCHER="$HOME/Applications/viet.app"
-if [ -L "$LEGACY_LAUNCHER" ] && [ "$(readlink "$LEGACY_LAUNCHER")" = "$DESTINATION" ]; then
-  rm "$LEGACY_LAUNCHER"
-fi
+RENAMED_LAUNCHER="$HOME/Applications/siêu việt.app"
+for OLD in "$LEGACY_LAUNCHER" "$RENAMED_LAUNCHER"; do
+  if [ -L "$OLD" ] && [ "$(readlink "$OLD")" = "$DESTINATION" ]; then rm "$OLD"; fi
+done
 if [ ! -e "$LAUNCHER" ] && [ ! -L "$LAUNCHER" ]; then
   ln -s "$DESTINATION" "$LAUNCHER"
 elif [ -L "$LAUNCHER" ] && [ "$(readlink "$LAUNCHER")" = "$DESTINATION" ]; then

@@ -49,7 +49,7 @@ for phase in Phase.allCases {
 }
 for unused in ["p", "q"] { expect(ASCIIPlusMapping.bindings(for: .onglideCoreVowel)[key(unused.first!)] == nil, "unused modal letters do not select a vowel") }
 expect(!ASCIIPlusMapping.inputKeyCodes(for: .onglideCoreVowel).contains(43), "comma is ordinary punctuation in every round")
-let counts = [26, 24, 11, 6]
+let counts = [25, 24, 11, 6]
 let bindingsByPhase = Phase.allCases.map { ASCIIPlusMapping.bindings(for: $0) }
 for phase in Phase.allCases {
     let bindings = bindingsByPhase[phase.rawValue]

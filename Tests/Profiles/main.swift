@@ -17,7 +17,7 @@ store.selectNext()
 check(store.active.language == .english, "A Shift tap moves to the next keyboard")
 store.selectNext()
 check(store.active.id == original.id, "Shift cycling wraps to the first keyboard")
-check(InputMode.sieuviet.displayName == "siêu việt" && OutputType.sieuviet.displayName == "siêu việt", "Custom input and output use the brand")
+check(InputMode.sieuviet.displayName == "siêo việt" && OutputType.sieuviet.displayName == "siêo việt", "Custom input and output use the brand")
 let chineseID = store.add()
 store.update(chineseID, language: .chinese, output: .sieuviet)
 check(store.profiles.last?.inputType == .pinyin && store.profiles.last?.outputType == .simplifiedChinese, "New Chinese keyboards type standard pinyin into Simplified Chinese")
@@ -117,7 +117,7 @@ check(upgradedMap.initials["d"] == "đ" && upgradedMap.initials["y"] == "d" && u
 check(upgradedMap.initials["f"] == "f" && upgradedMap.finals["j"] == "ch" && upgradedMap.finals["p"] == "t", "Updated defaults and actual final overrides migrate independently")
 check(upgradedMap.vowels.count == 24 && upgradedMap.tones == ASCIIPlusKeymap.sieuviet.tones, "Incompatible old second/third-round mappings reset to the new typed rounds")
 let schema = try JSONSerialization.jsonObject(with: JSONEncoder().encode(upgradedMap)) as! [String: Any]
-check(schema["version"] as? Int == 8, "Migrated keymaps serialize with the new schema version")
+check(schema["version"] as? Int == 9, "Migrated keymaps serialize with the new schema version")
 let previousVowels = [
     "t":"ă", "g":"a", "b":"â", "y":"iê", "h":"e", "n":"ê", "u":"ơ", "j":"o", "m":"ô", "i":"ư", "k":"u", "o":"i", "p":"ươ", "l":"uô", ";":"oo",
     "q":"wă", "a":"wa", "z":"wâ", "w":"wiê", "s":"we", "x":"wê", "e":"wơ", "d":"wo", "c":"wô", "r":"wư", "f":"wu", "v":"wi"]

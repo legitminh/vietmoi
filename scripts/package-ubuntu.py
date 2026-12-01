@@ -61,13 +61,13 @@ def main():
         installed = sum(p.stat().st_size for p in (tree / "usr").rglob("*") if p.is_file()) // 1024
         (control / "control").write_text(
             f"Package: sieuviet\nVersion: {release['version']}-{release['build']}\n"
-            f"Architecture: {arch}\nMaintainer: siêu việt contributors <noreply@github.com>\n"
+            f"Architecture: {arch}\nMaintainer: siêo việt contributors <noreply@github.com>\n"
             f"Installed-Size: {installed}\nSection: utils\nPriority: optional\n"
             f"Depends: {', '.join(sorted(dependencies))}\nRecommends: ibus | fcitx5\n"
             "Homepage: https://github.com/legitminh/vietmoi\n"
-            f"Description: Bộ gõ siêu việt cho Ubuntu {ubuntu}\n"
+            f"Description: Bộ gõ siêo việt cho Ubuntu {ubuntu}\n"
             " Bộ xử lý Swift dùng chung, bộ gõ IBus/Fcitx 5 và ứng dụng cài đặt.\n"
-            " Sau khi cài, chọn siêu việt trong hệ nhập đang dùng.\n"
+            " Sau khi cài, chọn siêo việt trong hệ nhập đang dùng.\n"
             " .\n"
             " English: Vietnamese keyboard with a shared Swift engine, IBus/Fcitx 5\n"
             " adapters and native settings. Select the keyboard after installation.\n")

@@ -1,6 +1,6 @@
 [Tiếng Việt](RELEASING.md) · **English**
 
-# siêu việt 0.12.2 (build 39)
+# siêo việt 0.12.2 (build 39)
 
 Development builds for macOS, iOS, Android, Windows and Ubuntu. Shared linguistic
 sources are in `Sources/Core`; native hosts and keyboard adapters use that engine.
@@ -10,11 +10,11 @@ The repository includes all source needed to build the apps and keyboards.
 
 | Download | Requirements and installation |
 | --- | --- |
-| `macos-universal.zip` | macOS 13+, Apple Silicon or Intel. Ad-hoc signed, without Developer ID notarization. Copy `VietMoi.app` to `~/Library/Input Methods/`, open it, then add **siêu việt** in System Settings → Keyboard → Text Input. macOS may require explicit local approval or a new login. Existing users should use the repository's `scripts/install.sh` to preserve registration and restart the input method. |
+| `macos-universal.zip` | macOS 13+, Apple Silicon or Intel. Ad-hoc signed, without Developer ID notarization. Copy `VietMoi.app` to `~/Library/Input Methods/`, open it, then add **siêo việt** in System Settings → Keyboard → Text Input. macOS may require explicit local approval or a new login. Existing users should use the repository's `scripts/install.sh` to preserve registration and restart the input method. |
 | `ios-unsigned.ipa` | iOS/iPadOS 16+. Optimized device app with its keyboard extension. **Unsigned: re-sign both app and extension with your Apple account and matching App Group entitlement before installation.** This is not an App Store, TestFlight, or directly installable OTA release. For the simplest development installation, open `iOS/VietMobile.xcodeproj` in Xcode and select your signing team for both targets. Enable the keyboard in Settings → General → Keyboard → Keyboards. |
-| `android-universal-debug.apk` | Android 10+ (API 29), ARM64 or x86_64. Development signed. Install the APK, allow installation from the chosen source when prompted, and enable/select siêu việt in Android keyboard settings. No Internet permission or Full Access is needed. |
-| `windows-x64.zip` / `windows-arm64.zip` | Matching Windows 10/11 architecture. Extract to a permanent directory. Includes the real Swift engine/runtime, TSF adapter, settings app and engine smoke test. Run `install.ps1` from an elevated, matching-architecture PowerShell, then choose siêu việt with Win+Space. `install.ps1 -Uninstall` removes registration. These unsigned development packages have native engine smoke tests; interactive TSF typing remains unqualified. |
-| `ubuntu-26.04-amd64.deb` / `ubuntu-26.04-arm64.deb` | Ubuntu 26.04 with matching architecture. Run `sudo apt install ./sieuviet-*.deb` with the single package matching your machine. Includes IBus/Fcitx 5 adapters, settings, Swift engine/runtime and dependency metadata. Enable siêu việt through IBus or Fcitx 5 after installation; use one framework per session. Log in again if necessary. Other Ubuntu releases are not qualified. Remove with `sudo apt remove sieuviet`. |
+| `android-universal-debug.apk` | Android 10+ (API 29), ARM64 or x86_64. Development signed. Install the APK, allow installation from the chosen source when prompted, and enable/select siêo việt in Android keyboard settings. No Internet permission or Full Access is needed. |
+| `windows-x64.zip` / `windows-arm64.zip` | Matching Windows 10/11 architecture. Extract to a permanent directory. Includes the real Swift engine/runtime, TSF adapter, settings app and engine smoke test. Run `install.ps1` from an elevated, matching-architecture PowerShell, then choose siêo việt with Win+Space. `install.ps1 -Uninstall` removes registration. These unsigned development packages have native engine smoke tests; interactive TSF typing remains unqualified. |
+| `ubuntu-26.04-amd64.deb` / `ubuntu-26.04-arm64.deb` | Ubuntu 26.04 with matching architecture. Run `sudo apt install ./sieuviet-*.deb` with the single package matching your machine. Includes IBus/Fcitx 5 adapters, settings, Swift engine/runtime and dependency metadata. Enable siêo việt through IBus or Fcitx 5 after installation; use one framework per session. Log in again if necessary. Other Ubuntu releases are not qualified. Remove with `sudo apt remove sieuviet`. |
 
 Vietnamese is the default in the bundled documentation and installer messages. Use `./install.ps1 -Language en` on Windows or `SIEUVIET_LANGUAGE=en bash scripts/install.sh --no-build` when installing from source on macOS for English messages.
 

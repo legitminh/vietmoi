@@ -1,6 +1,6 @@
 **Tiếng Việt** · [English](README.en.md)
 
-# siêu việt
+# siêo việt
 
 Bàn phím tiếng Việt cho **macOS, iOS, Android, Windows và Ubuntu**. Ghép âm tiết bằng bốn lượt chọn, dùng chung một bộ xử lý trên mọi nền tảng. Giao diện mặc định bằng tiếng Việt; chọn **English** trong **Cài đặt → Ngôn ngữ giao diện** nếu muốn dùng tiếng Anh. Lựa chọn được lưu riêng, không đổi chế độ nhập hay cách viết.
 
@@ -17,7 +17,7 @@ Phiên bản **0.14.0, bản dựng 41**. Đọc hướng dẫn phát hành trư
 
 Trên màn hình cảm ứng, chạm âm đang hiện trên phím. Trên bàn phím vật lý, dùng vị trí phím theo bàn phím Hoa Kỳ; bảng gợi ý đổi sau mỗi lượt. Mỗi ký tự trong ví dụ dưới là một lần nhấn riêng.
 
-| Phím chế độ siêu việt | Cách viết siêu việt | Cách viết quốc ngữ |
+| Phím chế độ siêo việt | Cách viết siêo việt | Cách viết quốc ngữ |
 | --- | --- | --- |
 | `mses` | ma | ma |
 | `msed` | má | má |
@@ -30,13 +30,13 @@ Trên màn hình cảm ứng, chạm âm đang hiện trên phím. Trên bàn ph
 
 ## Chọn chế độ nhập và cách viết
 
-Mở ứng dụng **siêu việt → Cài đặt**. Chế độ nhập mặc định **siêu việt** dùng ký hiệu âm như `f`, `z`, `w`. Chế độ nhập **quốc ngữ** dùng trực tiếp `ph`, `gi`, `oa`, `uô`, `ưa` và các tổ hợp chính tả khác trong bảng phím. Cả hai được dịch sang cùng một cấu trúc âm trước khi kết xuất, nên đổi chế độ nhập không thay đổi cách viết đã chọn.
+Mở ứng dụng **siêo việt → Cài đặt**. Chế độ nhập mặc định **siêo việt** dùng ký hiệu âm như `f`, `z`, `w`. Chế độ nhập **quốc ngữ** dùng trực tiếp `ph`, `gi`, `oa`, `uô`, `ưa` và các tổ hợp chính tả khác trong bảng phím. Cả hai được dịch sang cùng một cấu trúc âm trước khi kết xuất, nên đổi chế độ nhập không thay đổi cách viết đã chọn.
 
-Cách viết **siêu việt** giữ dạng phiên âm. **quốc ngữ** chuyển âm tiết hoàn chỉnh sang chính tả tiếng Việt ở lượt chọn thanh cuối cùng, ví dụ `ngiêng` → `nghiêng`, `fở` → `phở`, `khwỉo` → `khuỷu`. Ba lượt đầu vẫn dùng chung dạng xem trước. Dấu cách hoặc chuyển chế độ giữa chừng giữ nguyên phần chưa xong; bộ gõ không tự thêm âm hoặc tự chuyển cách viết cho một từ chưa hoàn tất.
+Cách viết **siêo việt** giữ dạng phiên âm. **quốc ngữ** chuyển âm tiết hoàn chỉnh sang chính tả tiếng Việt ở lượt chọn thanh cuối cùng, ví dụ `ngiêng` → `nghiêng`, `fở` → `phở`, `khwỉo` → `khuỷu`. Ba lượt đầu vẫn dùng chung dạng xem trước. Dấu cách hoặc chuyển chế độ giữa chừng giữ nguyên phần chưa xong; bộ gõ không tự thêm âm hoặc tự chuyển cách viết cho một từ chưa hoàn tất.
 
 Tên hồ sơ, chế độ nhập và cách viết được giữ khi đổi ngôn ngữ. Giao diện sáng/tối theo hệ thống. Trên macOS có thể thêm nhiều bàn phím trong ứng dụng, chọn bàn phím mặc định, hiện/ẩn bảng phím và điều chỉnh thời gian nhận nhấn nhanh Shift trái.
 
-## Bảng phím chế độ siêu việt
+## Bảng phím chế độ siêo việt
 
 Âm đầu: `b c ch d đ g z h k kh l m n ng nh p f r s t th tr v x q ∅`.
 Các phím đặc biệt: `j → ch`, `y → d`, `d → đ`, `i → kh`, `a → ng`, `w → nh`, `u → th`, `e → tr`, `q → q`, `o → ∅`. Các âm còn lại dùng chữ tương ứng. **f** biểu diễn ph; **z** biểu diễn gi trong cách viết quốc ngữ.
@@ -63,9 +63,9 @@ Lượt âm chính có **24 lựa chọn**: wê ở n, wi ở m, oo ở a. Khôn
 
 ## Bảng phím chế độ quốc ngữ
 
-Âm đầu dùng cùng vị trí với chế độ siêu việt, với `z → gi`, `f → ph`, `a → ng`, `e → tr`, `q → q`, `o → ∅`. Âm chính: `a → oo`, `q → yê`, `w → ă`, `s → a`, `z → â`, `e → ia`, `d → e`, `x → ê`, `r → ơ`, `f → o`, `c → ô`, `t → ư`, `g → u`, `v → i`, `y → oă`, `h → oa`, `b → uâ`, `u → uya`, `j → oe`, `n → uê`, `i → uơ`, `m → ui`, `o → ươ`, `l → uô`, `p → ưa`.
+Âm đầu dùng cùng vị trí với chế độ siêo việt, với `z → gi`, `f → ph`, `a → ng`, `e → tr`, `q → q`, `o → ∅`. Âm chính: `a → oo`, `q → yê`, `w → ă`, `s → a`, `z → â`, `e → ia`, `d → e`, `x → ê`, `r → ơ`, `f → o`, `c → ô`, `t → ư`, `g → u`, `v → i`, `y → oă`, `h → oa`, `b → uâ`, `u → uya`, `j → oe`, `n → uê`, `i → uơ`, `m → ui`, `o → ươ`, `l → uô`, `p → ưa`.
 
-Âm cuối thêm `u` ở phím `u` và `y` dùng chung vị trí `i`; các âm cuối còn lại và thanh giữ vị trí như chế độ siêu việt. Cả hai chế độ dùng `a → ng` ở lượt âm cuối. Ví dụ `q l c d → quốc`, trong khi `c l c d → cuốc`.
+Âm cuối thêm `u` ở phím `u` và `y` dùng chung vị trí `i`; các âm cuối còn lại và thanh giữ vị trí như chế độ siêo việt. Cả hai chế độ dùng `a → ng` ở lượt âm cuối. Ví dụ `q l c d → quốc`, trong khi `c l c d → cuốc`.
 
 Âm cuối: `∅ c ch m n ng nh p t o i`. Các phím đặc biệt: `e → ∅`, `j → ch`, `a → ng`, `w → nh`; các âm khác dùng chữ tương ứng. Âm cuối **o** biểu diễn /w/, âm cuối **i** biểu diễn /j/.
 
@@ -104,7 +104,7 @@ Tự động viết hoa từ và bộ gõ Telex chưa được triển khai. Kh�
 
 ## Cài đặt và quyền riêng tư
 
-Xem [hướng dẫn cài từng nền tảng](RELEASING.md). Tên hiển thị là **siêu việt**. Trên macOS giữ nguyên `com.minh.inputmethod.VietMoi` và `~/Library/Input Methods/VietMoi.app` để tương thích cập nhật; lối mở ứng dụng là `~/Applications/siêu việt.app`.
+Xem [hướng dẫn cài từng nền tảng](RELEASING.md). Tên hiển thị là **siêo việt**. Trên macOS giữ nguyên `com.minh.inputmethod.VietMoi` và `~/Library/Input Methods/VietMoi.app` để tương thích cập nhật; lối mở ứng dụng là `~/Applications/siêo việt.app`.
 
 iOS không cần **Quyền truy cập đầy đủ**. Bàn phím hoạt động khi đóng ứng dụng; iOS có thể thay bằng bàn phím Apple trong ô bảo mật hoặc ứng dụng không cho phép bàn phím bên thứ ba. Android không yêu cầu quyền Internet. Cài đặt được lưu cục bộ, không có máy chủ, phân tích sử dụng hoặc nhật ký nội dung gõ.
 
@@ -117,7 +117,7 @@ Chi tiết kỹ thuật, kiến trúc, ánh xạ tùy chỉnh và lệnh kiểm 
 
 ## Bàn phím đa ngôn ngữ và thao tác chạm (0.15.0)
 
-Chọn **Ngôn ngữ bàn phím** trước, rồi chọn chế độ nhập và cách viết tương ứng. Có tiếng Anh (QWERTY), tiếng Việt (siêu việt hoặc quốc ngữ) và tiếng Trung (pinyin chuẩn trên bố cục tiếng Anh, ví dụ `zhongguo` → 中国, hoặc Microsoft Shuangpin → chữ Hán giản thể). Nhấn nhanh Shift trái để đổi bàn phím. Cả ứng dụng lẫn chế độ nhập/xuất tùy chỉnh đều mang tên **siêu việt**.
+Chọn **Ngôn ngữ bàn phím** trước, rồi chọn chế độ nhập và cách viết tương ứng. Có tiếng Anh (QWERTY), tiếng Việt (siêo việt hoặc quốc ngữ) và tiếng Trung (pinyin chuẩn trên bố cục tiếng Anh, ví dụ `zhongguo` → 中国, hoặc Microsoft Shuangpin → chữ Hán giản thể). Nhấn nhanh Shift trái để đổi bàn phím. Cả ứng dụng lẫn chế độ nhập/xuất tùy chỉnh đều mang tên **siêo việt**.
 
 Mỗi bàn phím lưu riêng lựa chọn **Gợi ý hoàn tất**. Gợi ý chạy nền, không chặn việc gõ và bỏ kết quả đã lỗi thời. Tắt hoàn tất tiếng Trung vẫn giữ danh sách chữ Hán để chuyển đổi; ví dụ `nihk` + dấu cách → 你好. Bàn phím ảo Shuangpin trên Mac có tùy chọn hiện/ẩn riêng.
 

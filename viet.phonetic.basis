@@ -24,7 +24,9 @@ Tone IDs: 0 ngang, 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng.
 Tone keys: s, d, f, j, k, l in that order. The empty final uses e.
 Optional empty atoms are "", not spaces. A chosen core and tone are required.
 Final o (key o) represents /w/ and final i represents /j/. Initial f represents standard
-ph and initial z represents standard gi. The only explicit onglide is w.
+ph and initial z represents standard gi. There is no initial c: k is /k/ and quốc ngữ
+writes it c or k by context. k + uô is cuô (của, cuộc, cuối) except kuốc,
+which is written quốc. Quốc ngữ input stores written q + uô as k + uô. The only explicit onglide is w.
 
 The combined round has 24 choices in this exact grid order:
 oo, ă, a, â, iê, e, ê, ơ, o, ô, ư, u, i, wă, wa, wâ, wiê, we, wê, wơ, wo, wi, ươ, uô.
@@ -50,7 +52,8 @@ and lastCommittedBasis is nil for a partial commit. Escape and Clear still
 discard the partial cycle, restoring a replaced selection where supported.
 
 ASCIIPlusKeymap binds physical positions to named initial, combined vowel, tone,
-and final atoms. It is Codable with version 6 and may be saved per profile.
+and final atoms. It is Codable with version 9 and may be saved per profile.
+Version-8 maps drop the default initial c key; custom keys bound to c move to k.
 Version-5 default vowels migrate to the 24-choice map while preserving actual
 custom atoms and removed physical positions. A custom binding to an excluded
 rounded atom stays serialized but is unavailable in routing. The final o is unchanged.
@@ -71,7 +74,8 @@ the stored basis or infers a missing component.
 
 Normal spelling follows the notes and Wikipedia's Vietnamese alphabet spelling
 section, prioritizing Hanoi coda allophones. Initial f/z -> ph/gi; front-vowel
-c/k, g/gh, ng/ngh and shared gi+i are contextual. The w onglide becomes o before
+k (written c/k), g/gh, ng/ngh and shared gi+i are contextual. Quốc ngữ input
+stores written c and k as k. The w onglide becomes o before
 a/ă/e, otherwise u; c/k+w becomes qu. Final o (/w/) becomes orthographic o after
 long a/e and u otherwise; short ă becomes a in au/ay. Final i (/j/) becomes y
 after ă/â. Open iê/uô/ươ become ia/ua/ưa; iê becomes yê when closed after u or

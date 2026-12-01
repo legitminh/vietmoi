@@ -1,6 +1,6 @@
 [Tiếng Việt](README.md) · **English**
 
-# siêu việt on Linux and Windows
+# siêo việt on Linux and Windows
 
 These adapters use the original Swift engine through `Sources/CABI/include/sieuviet.h`.
 There is no C++ copy of Vietnamese construction, spelling, vowel mappings, grid

@@ -1,6 +1,6 @@
 **Tiếng Việt** · [English](README.en.md)
 
-# siêu việt trên Windows và Ubuntu
+# siêo việt trên Windows và Ubuntu
 
 Hai nền tảng dùng cùng bộ xử lý Swift qua C ABI, không có bản sao bảng âm hay quy tắc chính tả bằng C++. Tiếng Việt là ngôn ngữ giao diện mặc định; chọn **English** trong ứng dụng cài đặt để đổi ngôn ngữ mà không đổi bố cục/cách viết.
 
@@ -10,7 +10,7 @@ Tải ZIP **x64** hoặc **ARM64** đúng kiến trúc tại [GitHub Releases](h
 
 1. Mở PowerShell cùng kiến trúc bằng quyền quản trị, chuyển đến thư mục vừa giải nén.
 2. Chạy `./install.ps1`. Trình cài kiểm tra bộ xử lý trước, chỉ đăng ký nếu kiểm tra đạt. Thông báo mặc định bằng tiếng Việt; dùng `./install.ps1 -Language en` để chuyển sang tiếng Anh.
-3. Dùng **Win+Space** để chọn siêu việt; trình cài không tự đặt làm bàn phím mặc định.
+3. Dùng **Win+Space** để chọn siêo việt; trình cài không tự đặt làm bàn phím mặc định.
 4. Mở `SieuvietSettings.exe` để chọn bố cục, cách viết, ngôn ngữ và gõ thử.
 
 Gỡ đăng ký bằng `./install.ps1 -Uninstall`. Đóng ứng dụng đang dùng bộ gõ trước khi xóa thư mục gói. Cài đặt cá nhân vẫn ở `%APPDATA%\Sieuviet\settings.conf`.
@@ -29,10 +29,10 @@ Nếu dùng ARM64, thay tên bằng tệp `arm64` đã tải. `apt` cài các g�
 
 Đăng nhập lại nếu cần, rồi chọn một hệ nhập cho phiên của bạn:
 
-- **IBus:** thêm siêu việt trong phần nguồn nhập của GNOME/IBus.
-- **Fcitx 5:** thêm siêu việt trong ứng dụng cấu hình Fcitx 5.
+- **IBus:** thêm siêo việt trong phần nguồn nhập của GNOME/IBus.
+- **Fcitx 5:** thêm siêo việt trong ứng dụng cấu hình Fcitx 5.
 
-Mở `sieuviet-settings` để chọn bố cục **ascii+ / grid4x8**, cách viết **siêu việt / quốc ngữ** và **Tiếng Việt / English**. Cài đặt ở `$XDG_CONFIG_HOME/sieuviet/settings.conf`, thường là `~/.config/sieuviet/settings.conf`. Các thay đổi áp dụng khi kích hoạt hoặc ở ranh giới từ; từ đang gõ không đổi cấu hình giữa chừng. Gỡ bằng `sudo apt remove sieuviet`.
+Mở `sieuviet-settings` để chọn bố cục **ascii+ / grid4x8**, cách viết **siêo việt / quốc ngữ** và **Tiếng Việt / English**. Cài đặt ở `$XDG_CONFIG_HOME/sieuviet/settings.conf`, thường là `~/.config/sieuviet/settings.conf`. Các thay đổi áp dụng khi kích hoạt hoặc ở ranh giới từ; từ đang gõ không đổi cấu hình giữa chừng. Gỡ bằng `sudo apt remove sieuviet`.
 
 **Trạng thái:** ARM64 và x64 đã qua kiểm tra bộ xử lý, cài gói và gõ thật qua IBus/Fcitx trong GTK/Qt trên X11. x64 được chạy qua mô phỏng trong vùng chứa trên máy phát triển Apple Silicon. GNOME/KDE Wayland, trình duyệt, terminal, các bản phân phối và ứng dụng khác vẫn cần thẩm định riêng.
 

@@ -1,16 +1,16 @@
 [Tiếng Việt](README.md) · **English**
 
-# siêu việt
+# siêo việt
 
 Download development builds for macOS, iOS, Android, Windows and Ubuntu from
 [GitHub Releases](https://github.com/legitminh/vietmoi/releases).
 See [installation and build instructions](RELEASING.md) for architecture,
 signing and qualification details; the iOS IPA requires re-signing.
 
-The display name is **siêu việt** on macOS, iOS, Android, Windows, and Linux. Version 0.14.0
+The display name is **siêo việt** on macOS, iOS, Android, Windows, and Linux. Version 0.14.0
 uses a five-point star for the app icon and the macOS input menu. Bundle IDs,
 serialized output values, and the Mac `VietMoi.app` path remain stable for updates.
-The launcher is `~/Applications/siêu việt.app`.
+The launcher is `~/Applications/siêo việt.app`.
 
 The native apps follow the local Keyflow / personal website design: monospace
 type, monochrome paper, thin outlines, four-point key corners, and stable colors
@@ -29,7 +29,7 @@ layout, and mapping sources remain shared across every platform.
 The touch keyboards contain only keys: the old preview/instruction strip is gone.
 The iOS surface sizes itself from its rows and anchors the last row to the bottom;
 the remaining globe/dictation area is owned by iOS. The Mac guide also has no
-settings gear; settings are available from the siêu việt app.
+settings gear; settings are available from the siêo việt app.
 
 A native Vietnamese keyboard with a shared engine and four rounds:
 
@@ -69,7 +69,7 @@ physical keys and display spelling. Sieuviet preserves the selected atoms and
 normalizes emitted text to NFC Unicode. Unfinished input is underlined; Backspace
 undoes one whole round. The preview remains unaccented until the last tone choice commits it.
 
-## siêu việt input mapping
+## siêo việt input mapping
 
 Physical keys refer to U.S. keyboard positions. The popup displays the action for
 each current round. Its rows use aligned columns: a below q, semicolon below p, and Shift below q.
@@ -107,7 +107,7 @@ nuclei. The p and q positions are unused in this round and do not advance it.
 The **quốc ngữ** input mode keeps the same initial positions, with `z → gi` and
 `f → ph`. Its vowel labels are `oo, yê, ă, a, â, ia, e, ê, ơ, o, ô, ư, u, i,
 oă, oa, uâ, uya, oe, uê, uơ, ui, ươ, uô, ưa`. These labels translate to the same
-phonetic basis as siêu việt input. For example, `q l c d → quốc`, while
+phonetic basis as siêo việt input. For example, `q l c d → quốc`, while
 `c l c d → cuốc`.
 Semicolon is ordinary punctuation in every round; oo is selected with a.
 
@@ -145,7 +145,7 @@ represents /j/. They occupy the final round, not the onglide/core round.
 | xaas | xoong |
 | sacd | soóc |
 
-These examples use **siêu việt** output. Choose **quốc ngữ** in the output menu
+These examples use **siêo việt** output. Choose **quốc ngữ** in the output menu
 to translate a completed phonetic basis to standard Vietnamese. The old
 `vietstandard` selection migrates automatically to the new name.
 
@@ -228,13 +228,13 @@ and is retained here. No global event monitor or new permissions are required.
 Generated previews and commits reject control characters and private-use
 function-key payloads. Editing commands are handled by keycode or macOS responder
 selector, never by inserting their event payloads. The original macOS source identity and app
-executable name remain VietMoi for update compatibility; output is siêu việt or quốc ngữ.
+executable name remain VietMoi for update compatibility; output is siêo việt or quốc ngữ.
 
 ## Input modes and configuration
 
-Settings expose **siêu việt** and **quốc ngữ** input modes. Both use four rounds
+Settings expose **siêo việt** and **quốc ngữ** input modes. Both use four rounds
 and translate their selected labels into the same phonetic basis before the
-selected output renderer runs. The default is siêu việt. In both modes, initial
+selected output renderer runs. The default is siêo việt. In both modes, initial
 `q → q`, `a → ng`, `e → tr`, and `o → ∅`.
 
 Named atom mappings live in `Sources/Core/ASCIIPlusMapping.swift`. A profile can
@@ -305,7 +305,7 @@ bash scripts/install.sh --no-build
 The installer updates `~/Library/Input Methods/VietMoi.app`, switches away from
 an active old instance before replacement, and preserves its registered input
 source ID. The installer restores the input source if it was active before the update. First-time users
-add siêu việt in System Settings → Keyboard → Text Input → Edit → +. macOS may need
+add siêo việt in System Settings → Keyboard → Text Input → Edit → +. macOS may need
 logout/login to refresh its cache. Builds are locally ad-hoc signed; public
 release requires Developer ID signing and notarization. Windows packages are
 natively built and engine-smoke-tested; real-app TSF typing qualification remains
@@ -320,7 +320,7 @@ payloads. They supplement, rather than replace, host-application verification.
 
 ## Multilingual keyboards and touch input (0.15.0)
 
-The Mac and iOS keyboard settings start with **Keyboard language**. English offers QWERTY and English output; Vietnamese offers **siêu việt** or **quốc ngữ** input/output; Chinese offers standard pinyin (full pinyin on the English layout, e.g. `zhongguo` → 中国) or Microsoft Shuangpin, both into Simplified Chinese. Tap Left Shift alone to cycle English → Vietnamese → Chinese. Existing keyboard settings and custom Vietnamese keymaps migrate without changing their identities.
+The Mac and iOS keyboard settings start with **Keyboard language**. English offers QWERTY and English output; Vietnamese offers **siêo việt** or **quốc ngữ** input/output; Chinese offers standard pinyin (full pinyin on the English layout, e.g. `zhongguo` → 中国) or Microsoft Shuangpin, both into Simplified Chinese. Tap Left Shift alone to cycle English → Vietnamese → Chinese. Existing keyboard settings and custom Vietnamese keymaps migrate without changing their identities.
 
 **Completion suggestions** saves independently for each language/keyboard. English uses the native offline word dictionary (Tab accepts a suggestion on Mac; Space or a candidate tap accepts it on iOS). Vietnamese retains word/phrase suffix suggestions. Chinese adds phrase completions to mandatory conversion candidates. Disabling Chinese completion keeps exact Hanzi conversion available. Example: `nihk` + Space → 你好. The Mac Chinese guide has its own **Show virtual keyboard** option.
 
@@ -328,4 +328,4 @@ Predictions run on a cancellable background queue. Typing, key highlighting, and
 
 All keys use the same neutral colors. Mobile input regions partition the whole keyboard, including visual gutters. Text keys commit on release, show an enlarged popup while held, and permit sliding to another enabled text key. Shift, Delete, symbol panels, and the system globe retain their utility behavior. Hold the spacebar to move the cursor horizontally or vertically. The practice editor navigates visual lines; the system extension navigates the line-break context exposed by iOS because its document proxy does not expose other apps' visual layout.
 
-The canonical installed Mac bundle remains `~/Library/Input Methods/VietMoi.app` for compatibility, with the single launcher `~/Applications/siêu việt.app`. Visible app, custom input, and custom output names are always **siêu việt**. The installer checks a source fingerprint, stages a clean bundle, preserves source selection, restarts the process, and verifies the installed executable and signature.
+The canonical installed Mac bundle remains `~/Library/Input Methods/VietMoi.app` for compatibility, with the single launcher `~/Applications/siêo việt.app`. Visible app, custom input, and custom output names are always **siêo việt**. The installer checks a source fingerprint, stages a clean bundle, preserves source selection, restarts the process, and verifies the installed executable and signature.

@@ -178,7 +178,7 @@ extension KeyboardUITests {
         settings.buttons["Keyboard"].tap()
         XCTAssertTrue(settings.buttons["KEYBOARDS"].waitForExistence(timeout: 5), settings.debugDescription)
         settings.buttons["KEYBOARDS"].tap()
-        let enabled = settings.cells.matching(NSPredicate(format: "identifier CONTAINS 'com.minh.sieuviet.ios' OR label == 'siêu việt'")).firstMatch
+        let enabled = settings.cells.matching(NSPredicate(format: "identifier CONTAINS 'com.minh.sieuviet.ios' OR label == 'siêo việt'")).firstMatch
         if !enabled.exists {
             let addKeyboard = settings.buttons["AddNewKeyboard"]
             XCTAssertTrue(addKeyboard.waitForExistence(timeout: 5), settings.debugDescription)
@@ -244,7 +244,7 @@ extension KeyboardUITests {
     func testDeviceConfigurationTransfer() {
         configure(output: "quốc ngữ")
         app.segmentedControls["practice.source"].buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(app.buttons["key.m"].waitForExistence(timeout: 10), "Select the installed siêu việt keyboard with the system globe first")
+        XCTAssertTrue(app.buttons["key.m"].waitForExistence(timeout: 10), "Select the installed siêo việt keyboard with the system globe first")
         selectVietnameseMode()
         tap("frejrwos")
         XCTAssertEqual(text, "phở rau ")
